@@ -3,13 +3,12 @@
 Aplikasi pencatatan laporan & pembayaran jasa joki menggunakan **React (Vite + Tailwind CSS)**, **Express.js**, dan database **MySQL**.
 
 ## Fitur
-- Ringkasan omzet tahunan (Total Nilai Order, Sudah Lunas, Belum Lunas)
-- Grafik omzet bulanan (Jan–Des) membandingkan pendapatan Lunas dan Belum Lunas
-- Pergantian periode tahun (`<`, dropdown tahun, `>`)
-- Form tambah order baru (Nama Klien, Sekolah/Kampus, Jurusan, Harga Jasa, Bulan, Status Pembayaran)
-- Filter status (`Semua`, `Belum Lunas`, `Lunas`) & pencarian cepat (nama, sekolah, jurusan)
-- Klik badge status langsung di tabel untuk toggle `Lunas` ↔ `Belum Lunas`
-- Hapus order langsung tersinkronisasi ke MySQL
+- Ringkasan omzet tahunan (Total Nilai Order, Sudah Lunas, Belum Lunas) dengan kartu glassmorphism & progress bar
+- Statistik diagram garis & area modern (Per Bulan, Per Sekolah, Per Jurusan, Per Tahun)
+- Form tambah order baru dengan dropdown kaca interaktif (Sekolah/Kampus, Jurusan, Harga Jasa + input custom)
+- Filter status (`Semua`, `Belum Lunas`, `Lunas`), filter per Sekolah/Kampus, & pencarian cepat
+- Ekspor laporan langsung ke **Excel (`.xlsx`)** dan **PDF (`.pdf`)**
+- Tabel laporan *scrollable* dengan header sticky, klik badge untuk toggle status, serta **Edit** & **Hapus** dengan validasi dan konfirmasi aman
 
 ## Persiapan Database MySQL
 1. Jalankan MySQL server (melalui **XAMPP** atau **Laragon**).

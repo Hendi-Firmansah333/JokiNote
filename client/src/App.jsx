@@ -4,7 +4,7 @@ import SummaryCards from './components/SummaryCards';
 import MonthlyChart from './components/MonthlyChart';
 import OrderForm from './components/OrderForm';
 import OrdersTable from './components/OrdersTable';
-import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus } from './api/ordersApi';
+import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus, updateOrder } from './api/ordersApi';
 
 const DEFAULT_YEARS = [2024, 2025, 2026, 2027];
 
@@ -12,6 +12,7 @@ export default function App() {
   const [orders, setOrders] = useState([]);
   const [activeYear, setActiveYear] = useState(2026);
   const [activeFilter, setActiveFilter] = useState('Semua');
+  const [schoolFilter, setSchoolFilter] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,18 +79,27 @@ export default function App() {
     };
   }, [yearOrders]);
 
+  const schoolOptions = useMemo(() => {
+    const set = new Set();
+    yearOrders.forEach((o) => {
+      if (o.sekolah) set.add(o.sekolah);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [yearOrders]);
+
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return yearOrders.filter((o) => {
       const matchesFilter = activeFilter === 'Semua' || o.status === activeFilter;
+      const matchesSchool = schoolFilter === 'Semua' || o.sekolah === schoolFilter;
       const matchesQuery =
         !q ||
         o.nama.toLowerCase().includes(q) ||
         o.sekolah.toLowerCase().includes(q) ||
         o.jurusan.toLowerCase().includes(q);
-      return matchesFilter && matchesQuery;
+      return matchesFilter && matchesSchool && matchesQuery;
     });
-  }, [yearOrders, activeFilter, searchQuery]);
+  }, [yearOrders, activeFilter, schoolFilter, searchQuery]);
 
   const handleSubmitOrder = async (payload) => {
     setIsSubmitting(true);
@@ -117,13 +127,27 @@ export default function App() {
     }
   };
 
+  const handleUpdateOrder = async (id, payload) => {
+    setErrorMessage('');
+    try {
+      const updated = await updateOrder(id, payload);
+      setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
+      return true;
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal memperbarui order.');
+      return false;
+    }
+  };
+
   const handleDeleteOrder = async (id) => {
     setErrorMessage('');
     try {
       await deleteOrder(id);
       setOrders((prev) => prev.filter((o) => o.id !== id));
+      return true;
     } catch (err) {
       setErrorMessage(err.message || 'Gagal menghapus order.');
+      return false;
     }
   };
 
@@ -172,15 +196,20 @@ export default function App() {
           <OrderForm activeYear={activeYear} onSubmitOrder={handleSubmitOrder} isSubmitting={isSubmitting} />
 
           <OrdersTable
+            activeYear={activeYear}
             orders={filteredOrders}
             totalCount={summary.totalCount}
             paidCount={summary.paidCount}
             unpaidCount={summary.unpaidCount}
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
+            schoolFilter={schoolFilter}
+            schoolOptions={schoolOptions}
+            onSchoolFilterChange={setSchoolFilter}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onToggleStatus={handleToggleStatus}
+            onUpdateOrder={handleUpdateOrder}
             onDeleteOrder={handleDeleteOrder}
             isLoading={isLoading}
           />

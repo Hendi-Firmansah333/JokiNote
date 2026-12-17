@@ -105,6 +105,53 @@ app.post('/api/orders', ensureDbReady, async (req, res) => {
   }
 });
 
+app.put('/api/orders/:id', ensureDbReady, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID order tidak valid.' });
+    }
+
+    const { tahun, bulan, nama, sekolah, jurusan, harga, status } = req.body;
+    const cleanNama = String(nama || '').trim();
+    const cleanSekolah = String(sekolah || '').trim();
+    const cleanJurusan = String(jurusan || '').trim();
+    const parsedTahun = Number(tahun);
+    const parsedBulan = Number(bulan);
+    const parsedHarga = Math.max(0, parseInt(harga, 10) || 0);
+    const cleanStatus = status === 'Lunas' ? 'Lunas' : 'Belum Lunas';
+
+    if (!cleanNama || !cleanSekolah || !cleanJurusan) {
+      return res.status(400).json({ error: 'Nama, sekolah, dan jurusan wajib diisi.' });
+    }
+    if (!Number.isInteger(parsedTahun) || parsedTahun < 2000 || parsedTahun > 2100) {
+      return res.status(400).json({ error: 'Tahun tidak valid.' });
+    }
+    if (!Number.isInteger(parsedBulan) || parsedBulan < 0 || parsedBulan > 11) {
+      return res.status(400).json({ error: 'Bulan tidak valid (0-11).' });
+    }
+
+    const [result] = await pool.query(
+      'UPDATE orders SET tahun = ?, bulan = ?, nama = ?, sekolah = ?, jurusan = ?, harga = ?, status = ? WHERE id = ?',
+      [parsedTahun, parsedBulan, cleanNama, cleanSekolah, cleanJurusan, parsedHarga, cleanStatus, id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Order tidak ditemukan.' });
+    }
+
+    const [updatedRows] = await pool.query(
+      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ?',
+      [id]
+    );
+
+    res.json(updatedRows[0]);
+  } catch (err) {
+    console.error('PUT /api/orders/:id error:', err);
+    res.status(500).json({ error: 'Gagal memperbarui data order.' });
+  }
+});
+
 app.patch('/api/orders/:id/status', ensureDbReady, async (req, res) => {
   try {
     const id = Number(req.params.id);
