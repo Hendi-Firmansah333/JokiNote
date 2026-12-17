@@ -17,22 +17,34 @@ const BORDER_TOTAL = {
   right: { style: 'thin', color: { rgb: 'CBD5E1' } },
 };
 
+function makeCardCellStyle({ bg, color, borderColor, sz, bold = false, italic = false, edge = 'middle' }) {
+  const side = { style: 'medium', color: { rgb: borderColor } };
+  const border = {
+    left: side,
+    right: side,
+    ...(edge === 'top' ? { top: side } : {}),
+    ...(edge === 'bottom' ? { bottom: side } : {}),
+  };
+  return {
+    font: { name: 'Calibri', sz, bold, italic, color: { rgb: color } },
+    fill: { fgColor: { rgb: bg } },
+    alignment: { vertical: 'center', horizontal: 'center' },
+    border,
+  };
+}
+
 export function exportToExcel(orders, activeYear) {
   const totalAmount = orders.reduce((acc, o) => acc + (Number(o.harga) || 0), 0);
-  const paidAmount = orders
-    .filter((o) => o.status === 'Lunas')
-    .reduce((acc, o) => acc + (Number(o.harga) || 0), 0);
+  const paidOrders = orders.filter((o) => o.status === 'Lunas');
+  const unpaidOrders = orders.filter((o) => o.status !== 'Lunas');
+  const paidAmount = paidOrders.reduce((acc, o) => acc + (Number(o.harga) || 0), 0);
   const unpaidAmount = totalAmount - paidAmount;
+  const paidPct = totalAmount > 0 ? Math.round((paidAmount / totalAmount) * 100) : 0;
+  const unpaidPct = totalAmount > 0 ? Math.round((unpaidAmount / totalAmount) * 100) : 0;
 
   const titleStyle = {
     font: { name: 'Calibri', sz: 14, bold: true, color: { rgb: '1E3A8A' } },
     fill: { fgColor: { rgb: 'EFF6FF' } },
-    alignment: { vertical: 'center', horizontal: 'center' },
-  };
-
-  const summaryStyle = {
-    font: { name: 'Calibri', sz: 10, italic: true, color: { rgb: '475569' } },
-    fill: { fgColor: { rgb: 'F8FAFC' } },
     alignment: { vertical: 'center', horizontal: 'center' },
   };
 
@@ -43,22 +55,77 @@ export function exportToExcel(orders, activeYear) {
     border: BORDER_THIN,
   };
 
+  // Card styles (Total = Blue, Lunas = Emerald, Belum Lunas = Amber/Rose)
+  const card1Top = makeCardCellStyle({ bg: 'EFF6FF', color: '1E40AF', borderColor: '93C5FD', sz: 9.5, bold: true, edge: 'top' });
+  const card1Mid = {
+    ...makeCardCellStyle({ bg: 'EFF6FF', color: '0F172A', borderColor: '93C5FD', sz: 14, bold: true, edge: 'middle' }),
+    numFmt: '"Rp" #,##0',
+  };
+  const card1Bot = makeCardCellStyle({ bg: 'EFF6FF', color: '475569', borderColor: '93C5FD', sz: 9.5, italic: true, edge: 'bottom' });
+
+  const card2Top = makeCardCellStyle({ bg: 'ECFDF5', color: '065F46', borderColor: '6EE7B7', sz: 9.5, bold: true, edge: 'top' });
+  const card2Mid = {
+    ...makeCardCellStyle({ bg: 'ECFDF5', color: '047857', borderColor: '6EE7B7', sz: 14, bold: true, edge: 'middle' }),
+    numFmt: '"Rp" #,##0',
+  };
+  const card2Bot = makeCardCellStyle({ bg: 'ECFDF5', color: '065F46', borderColor: '6EE7B7', sz: 9.5, italic: true, edge: 'bottom' });
+
+  const card3Top = makeCardCellStyle({ bg: 'FFFBEB', color: '92400E', borderColor: 'FCD34D', sz: 9.5, bold: true, edge: 'top' });
+  const card3Mid = {
+    ...makeCardCellStyle({ bg: 'FFFBEB', color: 'B45309', borderColor: 'FCD34D', sz: 14, bold: true, edge: 'middle' }),
+    numFmt: '"Rp" #,##0',
+  };
+  const card3Bot = makeCardCellStyle({ bg: 'FFFBEB', color: '92400E', borderColor: 'FCD34D', sz: 9.5, italic: true, edge: 'bottom' });
+
   const aoa = [
+    // Row 1 (idx 0): Title
     [{ v: `DATA JOKI LAPORAN TAHUN ${activeYear}`, s: titleStyle }],
-    [
-      {
-        v: `Total: ${orders.length} Order   |   Total Omzet: ${formatRupiah(totalAmount)}   |   Lunas: ${formatRupiah(paidAmount)}   |   Belum Lunas: ${formatRupiah(unpaidAmount)}`,
-        s: summaryStyle,
-      },
-    ],
+    // Row 2 (idx 1): Spacer
     [],
+    // Row 3 (idx 2): Card Labels
+    [
+      { v: 'TOTAL NILAI ORDER', s: card1Top },
+      { v: '', s: card1Top },
+      { v: '', s: card1Top },
+      { v: 'SUDAH LUNAS', s: card2Top },
+      { v: '', s: card2Top },
+      { v: 'BELUM LUNAS', s: card3Top },
+      { v: '', s: card3Top },
+      { v: '', s: card3Top },
+    ],
+    // Row 4 (idx 3): Card Values
+    [
+      { v: totalAmount, t: 'n', s: card1Mid },
+      { v: '', s: card1Mid },
+      { v: '', s: card1Mid },
+      { v: paidAmount, t: 'n', s: card2Mid },
+      { v: '', s: card2Mid },
+      { v: unpaidAmount, t: 'n', s: card3Mid },
+      { v: '', s: card3Mid },
+      { v: '', s: card3Mid },
+    ],
+    // Row 5 (idx 4): Card Subtitles
+    [
+      { v: `${orders.length} Order Tahun ${activeYear}`, s: card1Bot },
+      { v: '', s: card1Bot },
+      { v: '', s: card1Bot },
+      { v: `${paidOrders.length} Order (${paidPct}%)`, s: card2Bot },
+      { v: '', s: card2Bot },
+      { v: `${unpaidOrders.length} Order (${unpaidPct}%)`, s: card3Bot },
+      { v: '', s: card3Bot },
+      { v: '', s: card3Bot },
+    ],
+    // Row 6 (idx 5): Spacer
+    [],
+    // Row 7 (idx 6): Table Header
     ['No', 'Nama Klien', 'Sekolah / Kampus', 'Jurusan', 'Bulan', 'Tahun', 'Harga', 'Keterangan'].map((h) => ({
       v: h,
       s: headerStyle,
     })),
   ];
 
-  const startDataRow = 5;
+  const headerRowNumber = 7;
+  const startDataRow = 8;
   orders.forEach((o, idx) => {
     const isPaid = o.status === 'Lunas';
     const rowBg = idx % 2 === 1 ? 'F8FAFC' : 'FFFFFF';
@@ -119,28 +186,43 @@ export function exportToExcel(orders, activeYear) {
   const sheet = XLSX.utils.aoa_to_sheet(aoa);
   sheet['!merges'] = [
     { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
-    { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+    // Card 1: A3:C5
+    { s: { r: 2, c: 0 }, e: { r: 2, c: 2 } },
+    { s: { r: 3, c: 0 }, e: { r: 3, c: 2 } },
+    { s: { r: 4, c: 0 }, e: { r: 4, c: 2 } },
+    // Card 2: D3:E5
+    { s: { r: 2, c: 3 }, e: { r: 2, c: 4 } },
+    { s: { r: 3, c: 3 }, e: { r: 3, c: 4 } },
+    { s: { r: 4, c: 3 }, e: { r: 4, c: 4 } },
+    // Card 3: F3:H5
+    { s: { r: 2, c: 5 }, e: { r: 2, c: 7 } },
+    { s: { r: 3, c: 5 }, e: { r: 3, c: 7 } },
+    { s: { r: 4, c: 5 }, e: { r: 4, c: 7 } },
+    // Total Row
     { s: { r: totalRowIdx, c: 0 }, e: { r: totalRowIdx, c: 5 } },
   ];
   sheet['!cols'] = [
-    { wch: 6 },
+    { wch: 9 },
     { wch: 24 },
     { wch: 30 },
     { wch: 18 },
     { wch: 14 },
-    { wch: 9 },
+    { wch: 10 },
     { wch: 16 },
     { wch: 16 },
   ];
   sheet['!rows'] = [
     { hpt: 28 },
-    { hpt: 20 },
     { hpt: 8 },
+    { hpt: 18 },
+    { hpt: 24 },
+    { hpt: 18 },
+    { hpt: 10 },
     { hpt: 24 },
     ...orders.map(() => ({ hpt: 20 })),
     { hpt: 24 },
   ];
-  sheet['!autofilter'] = { ref: `A4:H${Math.max(4, endDataRow)}` };
+  sheet['!autofilter'] = { ref: `A${headerRowNumber}:H${Math.max(headerRowNumber, endDataRow)}` };
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, sheet, `Laporan ${activeYear}`);
