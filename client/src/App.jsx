@@ -4,6 +4,7 @@ import SummaryCards from './components/SummaryCards';
 import MonthlyChart from './components/MonthlyChart';
 import OrderForm from './components/OrderForm';
 import OrdersTable from './components/OrdersTable';
+import Toast from './components/Toast';
 import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus, updateOrder } from './api/ordersApi';
 
 const DEFAULT_YEARS = [2024, 2025, 2026, 2027];
@@ -18,6 +19,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [toast, setToast] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
   const yearOptions = useMemo(() => {
@@ -118,6 +120,12 @@ export default function App() {
     try {
       const created = await createOrder(payload);
       setOrders((prev) => [created, ...prev]);
+      setToast({
+        id: Date.now(),
+        variant: 'success',
+        title: 'Order ditambahkan',
+        message: `${created.nama} (${created.sekolah}) berhasil dicatat.`,
+      });
       return true;
     } catch (err) {
       setErrorMessage(err.message || 'Gagal menyimpan order.');
@@ -133,6 +141,12 @@ export default function App() {
     try {
       const updated = await toggleOrderStatus(order.id, nextStatus);
       setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+      setToast({
+        id: Date.now(),
+        variant: 'info',
+        title: 'Status diperbarui',
+        message: `${order.nama} ditandai ${updated.status}.`,
+      });
     } catch (err) {
       setErrorMessage(err.message || 'Gagal mengubah status.');
     }
@@ -143,6 +157,12 @@ export default function App() {
     try {
       const updated = await updateOrder(id, payload);
       setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
+      setToast({
+        id: Date.now(),
+        variant: 'success',
+        title: 'Data berhasil diperbarui',
+        message: `Order atas nama ${updated.nama} telah disimpan.`,
+      });
       return true;
     } catch (err) {
       setErrorMessage(err.message || 'Gagal memperbarui order.');
@@ -153,8 +173,15 @@ export default function App() {
   const handleDeleteOrder = async (id) => {
     setErrorMessage('');
     try {
+      const target = orders.find((o) => o.id === id);
       await deleteOrder(id);
       setOrders((prev) => prev.filter((o) => o.id !== id));
+      setToast({
+        id: Date.now(),
+        variant: 'delete',
+        title: 'Data berhasil dihapus',
+        message: target ? `Order atas nama ${target.nama} telah dihapus.` : 'Order telah dihapus.',
+      });
       return true;
     } catch (err) {
       setErrorMessage(err.message || 'Gagal menghapus order.');
@@ -235,6 +262,8 @@ export default function App() {
           />
         </div>
       </main>
+
+      <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
   );
 }
