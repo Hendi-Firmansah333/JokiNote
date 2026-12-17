@@ -20,14 +20,17 @@ export default function App() {
   const yearOptions = useMemo(() => {
     const set = new Set(DEFAULT_YEARS);
     set.add(activeYear);
+    orders.forEach((o) => {
+      if (o.tahun) set.add(Number(o.tahun));
+    });
     return Array.from(set).sort((a, b) => a - b);
-  }, [activeYear]);
+  }, [activeYear, orders]);
 
-  const loadOrders = useCallback(async (year) => {
+  const loadOrders = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const data = await fetchOrders(year);
+      const data = await fetchOrders();
       setOrders(data);
     } catch (err) {
       setErrorMessage(err.message || 'Gagal terhubung ke server.');
@@ -38,8 +41,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadOrders(activeYear);
-  }, [activeYear, loadOrders]);
+    loadOrders();
+  }, [loadOrders]);
+
+  const yearOrders = useMemo(
+    () => orders.filter((o) => Number(o.tahun) === activeYear),
+    [orders, activeYear]
+  );
 
   const summary = useMemo(() => {
     let totalAmount = 0;
@@ -48,7 +56,7 @@ export default function App() {
     let paidCount = 0;
     let unpaidCount = 0;
 
-    orders.forEach((o) => {
+    yearOrders.forEach((o) => {
       const harga = Number(o.harga) || 0;
       totalAmount += harga;
       if (o.status === 'Lunas') {
@@ -61,18 +69,18 @@ export default function App() {
     });
 
     return {
-      totalCount: orders.length,
+      totalCount: yearOrders.length,
       totalAmount,
       paidCount,
       paidAmount,
       unpaidCount,
       unpaidAmount,
     };
-  }, [orders]);
+  }, [yearOrders]);
 
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return orders.filter((o) => {
+    return yearOrders.filter((o) => {
       const matchesFilter = activeFilter === 'Semua' || o.status === activeFilter;
       const matchesQuery =
         !q ||
@@ -81,7 +89,7 @@ export default function App() {
         o.jurusan.toLowerCase().includes(q);
       return matchesFilter && matchesQuery;
     });
-  }, [orders, activeFilter, searchQuery]);
+  }, [yearOrders, activeFilter, searchQuery]);
 
   const handleSubmitOrder = async (payload) => {
     setIsSubmitting(true);
@@ -153,7 +161,12 @@ export default function App() {
 
         <SummaryCards activeYear={activeYear} {...summary} />
 
-        <MonthlyChart activeYear={activeYear} orders={orders} />
+        <MonthlyChart
+          activeYear={activeYear}
+          orders={yearOrders}
+          allOrders={orders}
+          onSelectYear={setActiveYear}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
           <OrderForm activeYear={activeYear} onSubmitOrder={handleSubmitOrder} isSubmitting={isSubmitting} />
