@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MONTH_FULL_NAMES, formatRupiah } from '../utils/format';
+import GlassSelect from './GlassSelect';
+
+const MONTH_OPTIONS = MONTH_FULL_NAMES.map((label, idx) => ({
+  value: idx,
+  label,
+}));
 
 export function EditOrderModal({ order, isSaving, onClose, onSave }) {
   const [form, setForm] = useState({
@@ -51,12 +57,12 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
     if (ok) onClose();
   };
 
-  const glassInputClass =
-    'w-full rounded-xl border border-white/80 bg-white/65 backdrop-blur-md px-3.5 py-2 font-body text-body-md text-light-on-surface shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] focus:bg-white/90 focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-all duration-state-change';
+  const glassInputWithIconClass =
+    'w-full rounded-xl border border-white/80 bg-white/65 backdrop-blur-md pl-10 pr-3.5 py-2.5 font-body text-body-md text-light-on-surface shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] placeholder:text-light-on-surface-variant focus:bg-white/95 focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-all duration-state-change';
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/30 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/35 backdrop-blur-md overflow-y-auto"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -65,17 +71,13 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-modal-title"
-        className="relative overflow-hidden w-full max-w-lg rounded-2xl bg-white/70 backdrop-blur-2xl border border-white/85 p-gutter-lg shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] animate-card-enter"
+        className="relative w-full max-w-lg rounded-2xl bg-white/75 backdrop-blur-2xl border border-white/85 p-gutter-lg shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] animate-card-enter my-auto"
       >
-        {/* Ambient Glass Glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-light-primary/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 -left-16 w-40 h-40 rounded-full bg-light-secondary/15 blur-3xl"
-        />
+        {/* Clipped Ambient Glass Glow */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+          <div className="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-light-primary/20 blur-3xl" />
+          <div className="absolute -bottom-16 -left-16 w-40 h-40 rounded-full bg-light-secondary/15 blur-3xl" />
+        </div>
 
         <header className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-300/50 pb-3.5 mb-4">
           <div className="flex items-center gap-3">
@@ -97,7 +99,7 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
             type="button"
             onClick={onClose}
             aria-label="Tutup modal edit"
-            className="w-8 h-8 rounded-full bg-white/60 border border-white/80 text-light-on-surface-variant hover:bg-white hover:text-light-on-surface flex items-center justify-center transition-all"
+            className="w-8 h-8 rounded-full bg-white/65 border border-white/85 text-light-on-surface-variant hover:bg-white hover:text-light-on-surface flex items-center justify-center transition-all"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               close
@@ -115,61 +117,81 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
             </div>
           )}
 
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1.5">
             <span className="font-label text-label-sm text-light-on-surface">Nama Klien</span>
-            <input
-              type="text"
-              required
-              value={form.nama}
-              onChange={(e) => setForm((p) => ({ ...p, nama: e.target.value }))}
-              className={glassInputClass}
-            />
-          </label>
-
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface">Sekolah / Kampus</span>
-            <input
-              type="text"
-              required
-              value={form.sekolah}
-              onChange={(e) => setForm((p) => ({ ...p, sekolah: e.target.value }))}
-              className={glassInputClass}
-            />
-          </label>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-label-sm text-light-on-surface">Jurusan</span>
+            <div className="relative flex items-center">
+              <span
+                className="material-symbols-outlined absolute left-3.5 z-10 text-title-md text-light-primary pointer-events-none"
+                aria-hidden="true"
+              >
+                person
+              </span>
               <input
                 type="text"
                 required
-                value={form.jurusan}
-                onChange={(e) => setForm((p) => ({ ...p, jurusan: e.target.value }))}
-                className={glassInputClass}
+                value={form.nama}
+                onChange={(e) => setForm((p) => ({ ...p, nama: e.target.value }))}
+                placeholder="Nama klien"
+                className={glassInputWithIconClass}
               />
-            </label>
+            </div>
+          </label>
 
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-label-sm text-light-on-surface">Bulan</span>
-              <select
-                value={form.bulan}
-                onChange={(e) => setForm((p) => ({ ...p, bulan: Number(e.target.value) }))}
-                className={glassInputClass}
+          <label className="flex flex-col gap-1.5">
+            <span className="font-label text-label-sm text-light-on-surface">Sekolah / Kampus</span>
+            <div className="relative flex items-center">
+              <span
+                className="material-symbols-outlined absolute left-3.5 z-10 text-title-md text-light-primary pointer-events-none"
+                aria-hidden="true"
               >
-                {MONTH_FULL_NAMES.map((label, idx) => (
-                  <option key={idx} value={idx}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+                school
+              </span>
+              <input
+                type="text"
+                required
+                value={form.sekolah}
+                onChange={(e) => setForm((p) => ({ ...p, sekolah: e.target.value }))}
+                placeholder="Nama sekolah / universitas"
+                className={glassInputWithIconClass}
+              />
+            </div>
+          </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-sm text-light-on-surface">Jurusan</span>
+              <div className="relative flex items-center">
+                <span
+                  className="material-symbols-outlined absolute left-3.5 z-10 text-title-md text-light-primary pointer-events-none"
+                  aria-hidden="true"
+                >
+                  menu_book
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={form.jurusan}
+                  onChange={(e) => setForm((p) => ({ ...p, jurusan: e.target.value }))}
+                  placeholder="Jurusan"
+                  className={glassInputWithIconClass}
+                />
+              </div>
+            </label>
+
+            <GlassSelect
+              label="Bulan"
+              icon="calendar_month"
+              value={form.bulan}
+              options={MONTH_OPTIONS}
+              onChange={(val) => setForm((p) => ({ ...p, bulan: Number(val) }))}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <label className="flex flex-col gap-1.5">
               <span className="font-label text-label-sm text-light-on-surface">Harga Jasa</span>
               <div className="relative flex items-center">
-                <span className="absolute left-3.5 z-10 font-mono text-mono-md text-light-on-surface-variant pointer-events-none">
+                <span className="absolute left-3.5 z-10 font-mono text-mono-md text-light-primary font-semibold pointer-events-none">
                   Rp
                 </span>
                 <input
@@ -177,24 +199,48 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
                   min="0"
                   step="1000"
                   required
+                  inputMode="numeric"
                   value={form.harga}
                   onChange={(e) => setForm((p) => ({ ...p, harga: e.target.value }))}
-                  className={`${glassInputClass} pl-10 font-mono text-mono-md tabular-nums`}
+                  className={`${glassInputWithIconClass} pl-10 font-mono text-mono-md tabular-nums`}
                 />
               </div>
             </label>
 
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-label-sm text-light-on-surface">Status</span>
-              <select
-                value={form.status}
-                onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
-                className={glassInputClass}
-              >
-                <option value="Belum Lunas">Belum Lunas</option>
-                <option value="Lunas">Lunas</option>
-              </select>
-            </label>
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="font-label text-label-sm text-light-on-surface mb-1">Status Pembayaran</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="edit-status"
+                    value="Belum Lunas"
+                    checked={form.status === 'Belum Lunas'}
+                    onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
+                    className="peer sr-only"
+                  />
+                  <span className="flex items-center justify-center gap-1.5 rounded-full border border-white/80 bg-white/65 backdrop-blur-sm px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant transition-all duration-state-change hover:bg-white peer-checked:border-light-warning peer-checked:bg-light-warning-container peer-checked:text-light-on-warning-container peer-checked:shadow-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-light-warning" aria-hidden="true" />
+                    <span>Belum</span>
+                  </span>
+                </label>
+
+                <label className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="edit-status"
+                    value="Lunas"
+                    checked={form.status === 'Lunas'}
+                    onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
+                    className="peer sr-only"
+                  />
+                  <span className="flex items-center justify-center gap-1.5 rounded-full border border-white/80 bg-white/65 backdrop-blur-sm px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant transition-all duration-state-change hover:bg-white peer-checked:border-light-secondary peer-checked:bg-light-secondary-container peer-checked:text-light-on-secondary-container peer-checked:shadow-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-light-secondary" aria-hidden="true" />
+                    <span>Lunas</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
           </div>
 
           <footer className="flex items-center justify-end gap-2 pt-3 border-t border-slate-300/50 mt-1">
@@ -237,7 +283,7 @@ export function DeleteConfirmModal({ order, isDeleting, onClose, onConfirm }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/30 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/35 backdrop-blur-md"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -246,7 +292,7 @@ export function DeleteConfirmModal({ order, isDeleting, onClose, onConfirm }) {
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="delete-modal-title"
-        className="relative overflow-hidden w-full max-w-md rounded-2xl bg-white/70 backdrop-blur-2xl border border-white/85 p-gutter-lg shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] animate-card-enter"
+        className="relative overflow-hidden w-full max-w-md rounded-2xl bg-white/75 backdrop-blur-2xl border border-white/85 p-gutter-lg shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] animate-card-enter"
       >
         {/* Ambient Error Glow */}
         <div
