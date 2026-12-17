@@ -1,0 +1,178 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Header from './components/Header';
+import SummaryCards from './components/SummaryCards';
+import MonthlyChart from './components/MonthlyChart';
+import OrderForm from './components/OrderForm';
+import OrdersTable from './components/OrdersTable';
+import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus } from './api/ordersApi';
+
+const DEFAULT_YEARS = [2024, 2025, 2026, 2027];
+
+export default function App() {
+  const [orders, setOrders] = useState([]);
+  const [activeYear, setActiveYear] = useState(2026);
+  const [activeFilter, setActiveFilter] = useState('Semua');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const yearOptions = useMemo(() => {
+    const set = new Set(DEFAULT_YEARS);
+    set.add(activeYear);
+    return Array.from(set).sort((a, b) => a - b);
+  }, [activeYear]);
+
+  const loadOrders = useCallback(async (year) => {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const data = await fetchOrders(year);
+      setOrders(data);
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal terhubung ke server.');
+      setOrders([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadOrders(activeYear);
+  }, [activeYear, loadOrders]);
+
+  const summary = useMemo(() => {
+    let totalAmount = 0;
+    let paidAmount = 0;
+    let unpaidAmount = 0;
+    let paidCount = 0;
+    let unpaidCount = 0;
+
+    orders.forEach((o) => {
+      const harga = Number(o.harga) || 0;
+      totalAmount += harga;
+      if (o.status === 'Lunas') {
+        paidAmount += harga;
+        paidCount += 1;
+      } else {
+        unpaidAmount += harga;
+        unpaidCount += 1;
+      }
+    });
+
+    return {
+      totalCount: orders.length,
+      totalAmount,
+      paidCount,
+      paidAmount,
+      unpaidCount,
+      unpaidAmount,
+    };
+  }, [orders]);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return orders.filter((o) => {
+      const matchesFilter = activeFilter === 'Semua' || o.status === activeFilter;
+      const matchesQuery =
+        !q ||
+        o.nama.toLowerCase().includes(q) ||
+        o.sekolah.toLowerCase().includes(q) ||
+        o.jurusan.toLowerCase().includes(q);
+      return matchesFilter && matchesQuery;
+    });
+  }, [orders, activeFilter, searchQuery]);
+
+  const handleSubmitOrder = async (payload) => {
+    setIsSubmitting(true);
+    setErrorMessage('');
+    try {
+      const created = await createOrder(payload);
+      setOrders((prev) => [created, ...prev]);
+      return true;
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal menyimpan order.');
+      return false;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleToggleStatus = async (order) => {
+    const nextStatus = order.status === 'Lunas' ? 'Belum Lunas' : 'Lunas';
+    setErrorMessage('');
+    try {
+      const updated = await toggleOrderStatus(order.id, nextStatus);
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal mengubah status.');
+    }
+  };
+
+  const handleDeleteOrder = async (id) => {
+    setErrorMessage('');
+    try {
+      await deleteOrder(id);
+      setOrders((prev) => prev.filter((o) => o.id !== id));
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal menghapus order.');
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen flex flex-col overflow-x-hidden">
+      {/* Subtle Ambient Glass Backdrop Accents */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-light-primary/10 blur-3xl" />
+        <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-light-secondary/10 blur-3xl" />
+      </div>
+
+      <Header activeYear={activeYear} yearOptions={yearOptions} onChangeYear={setActiveYear} />
+
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+        {errorMessage && (
+          <div
+            role="alert"
+            className="bg-light-error-container/90 backdrop-blur-md border border-light-error/30 text-light-on-error-container rounded-lg px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-sm shadow-sm"
+          >
+            <div className="flex items-center gap-2 font-body text-body-sm">
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                error
+              </span>
+              <span>{errorMessage}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadOrders(activeYear)}
+              className="rounded-full bg-light-surface-container-lowest text-light-on-error-container px-3 py-1 font-label text-label-sm hover:opacity-90 transition-opacity"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
+        <SummaryCards activeYear={activeYear} {...summary} />
+
+        <MonthlyChart activeYear={activeYear} orders={orders} />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <OrderForm activeYear={activeYear} onSubmitOrder={handleSubmitOrder} isSubmitting={isSubmitting} />
+
+          <OrdersTable
+            orders={filteredOrders}
+            totalCount={summary.totalCount}
+            paidCount={summary.paidCount}
+            unpaidCount={summary.unpaidCount}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onToggleStatus={handleToggleStatus}
+            onDeleteOrder={handleDeleteOrder}
+            isLoading={isLoading}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}
