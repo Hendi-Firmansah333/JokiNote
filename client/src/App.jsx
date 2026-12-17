@@ -215,8 +215,10 @@ export default function App() {
         title: 'Template dihapus',
         message: `${tpl.title} telah dihapus.`,
       });
+      return true;
     } catch (err) {
       setErrorMessage(err.message || 'Gagal menghapus template.');
+      return false;
     }
   };
 
@@ -304,6 +306,7 @@ export default function App() {
           onUploadTemplate={handleUploadTemplate}
           onDeleteTemplate={handleDeleteTemplate}
           onDownloaded={handleTemplateDownloaded}
+          onModalOpenChange={setIsModalOpen}
         />
       </main>
 

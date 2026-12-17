@@ -1,6 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import GlassSelect from './GlassSelect';
 import { getTemplateDownloadUrl } from '../api/templatesApi';
+
+const CUSTOM_OPTION = '__CUSTOM__';
 
 const CATEGORY_OPTIONS = [
   { value: 'Laporan PKL', label: 'Laporan PKL' },
@@ -8,6 +11,7 @@ const CATEGORY_OPTIONS = [
   { value: 'Skripsi / TA', label: 'Skripsi / TA' },
   { value: 'Presentasi', label: 'Presentasi' },
   { value: 'Umum', label: 'Umum' },
+  { value: CUSTOM_OPTION, label: '+ Lainnya (Input Kategori sendiri)', isCustom: true },
 ];
 
 function formatFileSize(bytes) {
@@ -29,14 +33,103 @@ function getFileBadge(fileName) {
   return { ext: (ext || 'FILE').toUpperCase().slice(0, 4), cls: 'bg-slate-500/15 text-slate-700 border-slate-500/25' };
 }
 
-export default function TemplateLibraryCard({ templates, onUploadTemplate, onDeleteTemplate, onDownloaded }) {
+function DeleteTemplateModal({ template, isDeleting, onClose, onConfirm }) {
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  if (!template) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/35 backdrop-blur-md"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-tpl-title"
+        className="relative overflow-hidden w-full max-w-md rounded-2xl bg-white/75 backdrop-blur-2xl border border-white/85 p-gutter-lg shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] animate-card-enter"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-light-error/20 blur-3xl"
+        />
+
+        <div className="relative z-10 flex items-start gap-3.5">
+          <span className="w-11 h-11 rounded-2xl bg-light-error-container/90 border border-light-error/20 text-light-on-error-container flex items-center justify-center shrink-0 shadow-sm">
+            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              delete_forever
+            </span>
+          </span>
+          <div className="flex-1">
+            <h3 id="delete-tpl-title" className="font-headline text-title-md text-light-on-surface">
+              Hapus Template Laporan?
+            </h3>
+            <p className="font-body text-body-sm text-light-on-surface-variant mt-1.5 leading-relaxed">
+              Template <strong className="text-light-on-surface">{template.title}</strong> ({template.category} •{' '}
+              {formatFileSize(template.file_size)}) akan dihapus permanen dari server dan database.
+            </p>
+          </div>
+        </div>
+
+        <footer className="relative z-10 flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-300/50">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isDeleting}
+            className="rounded-full border border-white/80 bg-white/65 backdrop-blur-md px-4 py-2 font-label text-label-sm text-light-on-surface-variant hover:bg-white transition-all"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => onConfirm(template)}
+            disabled={isDeleting}
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-light-error to-rose-600 text-light-on-error px-5 py-2 font-label text-label-sm shadow-[0_6px_18px_rgba(220,38,38,0.28)] hover:brightness-110 active:scale-[0.98] disabled:opacity-60 transition-all"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              delete
+            </span>
+            <span>{isDeleting ? 'Menghapus...' : 'Ya, Hapus'}</span>
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+export default function TemplateLibraryCard({
+  templates,
+  onUploadTemplate,
+  onDeleteTemplate,
+  onDownloaded,
+  onModalOpenChange,
+}) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Laporan PKL');
+  const [categorySelect, setCategorySelect] = useState('Laporan PKL');
+  const [categoryCustom, setCategoryCustom] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [deletingTemplate, setDeletingTemplate] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    onModalOpenChange?.(Boolean(deletingTemplate));
+  }, [deletingTemplate, onModalOpenChange]);
+
+  const resolvedCategory =
+    categorySelect === CUSTOM_OPTION ? categoryCustom.trim() : categorySelect.trim();
 
   const pickFile = (file) => {
     if (!file) return;
@@ -62,18 +155,23 @@ export default function TemplateLibraryCard({ templates, onUploadTemplate, onDel
       setError('Pilih atau seret file template terlebih dahulu.');
       return;
     }
+    if (!resolvedCategory) {
+      setError('Masukkan nama kategori custom terlebih dahulu.');
+      return;
+    }
 
     setIsUploading(true);
     try {
       const ok = await onUploadTemplate({
         file: selectedFile,
         title: title.trim() || selectedFile.name,
-        category,
+        category: resolvedCategory,
       });
       if (ok) {
         setSelectedFile(null);
         setTitle('');
-        setCategory('Laporan PKL');
+        setCategorySelect('Laporan PKL');
+        setCategoryCustom('');
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
     } catch (err) {
@@ -83,18 +181,24 @@ export default function TemplateLibraryCard({ templates, onUploadTemplate, onDel
     }
   };
 
+  const handleConfirmDelete = async (tpl) => {
+    setIsDeleting(true);
+    try {
+      const ok = await onDeleteTemplate(tpl);
+      if (ok) setDeletingTemplate(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <section aria-label="Pustaka Template Laporan">
-      <article className="relative overflow-hidden bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-lg">
-        {/* Ambient Glass Glows */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-light-primary/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-light-secondary/10 blur-3xl"
-        />
+      <article className="relative bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-lg">
+        {/* Clipped Ambient Glass Glows */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+          <div className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-light-primary/10 blur-3xl" />
+          <div className="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-light-secondary/10 blur-3xl" />
+        </div>
 
         {/* Header */}
         <header className="relative z-10 flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant/45 pb-gutter-md">
@@ -192,7 +296,7 @@ export default function TemplateLibraryCard({ templates, onUploadTemplate, onDel
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm items-start">
               <label className="flex flex-col gap-1.5">
                 <span className="font-label text-label-sm text-light-on-surface">Nama Template</span>
                 <input
@@ -204,13 +308,29 @@ export default function TemplateLibraryCard({ templates, onUploadTemplate, onDel
                 />
               </label>
 
-              <GlassSelect
-                label="Kategori"
-                icon="label"
-                value={category}
-                options={CATEGORY_OPTIONS}
-                onChange={setCategory}
-              />
+              <div className="flex flex-col gap-2">
+                <GlassSelect
+                  label="Kategori"
+                  icon="label"
+                  value={categorySelect}
+                  options={CATEGORY_OPTIONS}
+                  onChange={(val) => {
+                    setCategorySelect(val);
+                    if (val !== CUSTOM_OPTION) setCategoryCustom('');
+                  }}
+                />
+                {categorySelect === CUSTOM_OPTION && (
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    value={categoryCustom}
+                    onChange={(e) => setCategoryCustom(e.target.value)}
+                    placeholder="Ketik kategori sendiri..."
+                    className="w-full rounded-xl border border-light-primary/50 bg-light-surface-container-lowest/90 backdrop-blur-md px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary animate-card-enter"
+                  />
+                )}
+              </div>
             </div>
 
             <button
@@ -281,7 +401,7 @@ export default function TemplateLibraryCard({ templates, onUploadTemplate, onDel
 
                       <button
                         type="button"
-                        onClick={() => onDeleteTemplate(tpl)}
+                        onClick={() => setDeletingTemplate(tpl)}
                         aria-label={`Hapus template ${tpl.title}`}
                         title="Hapus template"
                         className="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container transition-colors"
@@ -298,6 +418,15 @@ export default function TemplateLibraryCard({ templates, onUploadTemplate, onDel
           </div>
         </div>
       </article>
+
+      {deletingTemplate && (
+        <DeleteTemplateModal
+          template={deletingTemplate}
+          isDeleting={isDeleting}
+          onClose={() => setDeletingTemplate(null)}
+          onConfirm={handleConfirmDelete}
+        />
+      )}
     </section>
   );
 }
