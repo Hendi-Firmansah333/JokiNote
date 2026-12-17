@@ -287,8 +287,10 @@ export default function OrderForm({ activeYear, onSubmitOrder, isSubmitting }) {
                   onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
                   className="peer sr-only"
                 />
-                <span className="flex items-center justify-center gap-1.5 rounded-full border border-light-outline-variant/80 bg-light-surface-container-lowest/75 backdrop-blur-sm px-3 py-2 font-label text-label-sm text-light-on-surface-variant transition-all duration-state-change hover:bg-light-surface-container-lowest peer-checked:border-light-warning peer-checked:bg-light-warning-container peer-checked:text-light-on-warning-container peer-checked:shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-light-warning" aria-hidden="true" />
+                <span className="flex items-center justify-center gap-1.5 rounded-full border border-white/80 bg-light-surface-container-lowest/70 backdrop-blur-sm px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant transition-all duration-state-change hover:bg-white peer-checked:border-amber-500/40 peer-checked:bg-gradient-to-r peer-checked:from-amber-500/20 peer-checked:to-orange-500/15 peer-checked:text-amber-800 peer-checked:shadow-[0_4px_14px_rgba(245,158,11,0.18)]">
+                  <span className="material-symbols-outlined text-[16px] text-amber-600" aria-hidden="true">
+                    schedule
+                  </span>
                   <span>Belum Lunas</span>
                 </span>
               </label>
@@ -302,8 +304,10 @@ export default function OrderForm({ activeYear, onSubmitOrder, isSubmitting }) {
                   onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
                   className="peer sr-only"
                 />
-                <span className="flex items-center justify-center gap-1.5 rounded-full border border-light-outline-variant/80 bg-light-surface-container-lowest/75 backdrop-blur-sm px-3 py-2 font-label text-label-sm text-light-on-surface-variant transition-all duration-state-change hover:bg-light-surface-container-lowest peer-checked:border-light-secondary peer-checked:bg-light-secondary-container peer-checked:text-light-on-secondary-container peer-checked:shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-light-secondary" aria-hidden="true" />
+                <span className="flex items-center justify-center gap-1.5 rounded-full border border-white/80 bg-light-surface-container-lowest/70 backdrop-blur-sm px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant transition-all duration-state-change hover:bg-white peer-checked:border-emerald-500/40 peer-checked:bg-gradient-to-r peer-checked:from-emerald-500/20 peer-checked:to-teal-500/15 peer-checked:text-emerald-800 peer-checked:shadow-[0_4px_14px_rgba(16,185,129,0.18)]">
+                  <span className="material-symbols-outlined text-[16px] text-emerald-600" aria-hidden="true">
+                    check_circle
+                  </span>
                   <span>Lunas</span>
                 </span>
               </label>
@@ -325,9 +329,16 @@ export default function OrderForm({ activeYear, onSubmitOrder, isSubmitting }) {
             <button
               type="reset"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center rounded-full bg-light-surface-container-lowest/80 backdrop-blur-sm text-light-on-surface-variant border border-light-outline-variant/80 px-4 py-2.5 font-label text-label-lg transition-all duration-state-change hover:bg-light-surface-container active:scale-[0.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary"
+              aria-label="Reset formulir"
+              title="Reset formulir"
+              className="group inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest/80 backdrop-blur-sm text-light-on-surface-variant border border-white/85 shadow-sm transition-all duration-state-change hover:bg-white hover:text-light-primary active:scale-95 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary shrink-0"
             >
-              <span>Reset</span>
+              <span
+                className="material-symbols-outlined text-title-md transition-transform duration-300 group-hover:-rotate-90"
+                aria-hidden="true"
+              >
+                restart_alt
+              </span>
             </button>
           </footer>
         </form>
