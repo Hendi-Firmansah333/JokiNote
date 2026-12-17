@@ -178,6 +178,12 @@ export default function OrdersTable({
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-light-surface-container-low/95 backdrop-blur-md border-b border-light-outline-variant/60">
               <tr>
+                <th
+                  scope="col"
+                  className="pl-gutter-md pr-2 py-3 font-label text-label-sm text-light-on-surface-variant text-center w-12"
+                >
+                  No
+                </th>
                 <th scope="col" className="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">
                   Nama
                 </th>
@@ -206,13 +212,18 @@ export default function OrdersTable({
             </thead>
             <tbody className="divide-y divide-light-outline-variant/40">
               {!isLoading &&
-                orders.map((o) => {
+                orders.map((o, idx) => {
                   const isPaid = o.status === 'Lunas';
                   return (
                     <tr
                       key={o.id}
                       className="group hover:bg-light-primary-tint/55 transition-colors duration-state-change"
                     >
+                      <td className="pl-gutter-md pr-2 py-3.5 text-center">
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-light-surface-container-low/90 border border-white/80 font-mono text-body-sm text-light-on-surface-variant tabular-nums group-hover:bg-light-primary-tint group-hover:text-light-primary transition-colors duration-state-change">
+                          {idx + 1}
+                        </span>
+                      </td>
                       <td className="px-gutter-md py-3.5">
                         <div className="font-label text-label-lg text-light-on-surface">{o.nama}</div>
                         <div className="font-body text-[11px] text-light-on-surface-variant">
@@ -235,18 +246,18 @@ export default function OrdersTable({
                           title="Klik untuk ubah status"
                           className={
                             isPaid
-                              ? 'inline-flex items-center gap-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container px-3 py-1 font-label text-label-sm hover:opacity-85 transition-opacity duration-state-change cursor-pointer'
-                              : 'inline-flex items-center gap-1.5 rounded-full bg-light-warning-container text-light-on-warning-container px-3 py-1 font-label text-label-sm hover:opacity-85 transition-opacity duration-state-change cursor-pointer'
+                              ? 'inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500/15 to-teal-500/15 backdrop-blur-sm border border-emerald-500/30 text-emerald-800 px-3 py-1 font-label text-label-sm shadow-[0_2px_10px_rgba(16,185,129,0.12)] hover:shadow-[0_4px_14px_rgba(16,185,129,0.22)] hover:scale-[1.03] active:scale-95 transition-all duration-state-change cursor-pointer'
+                              : 'inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/15 to-orange-500/15 backdrop-blur-sm border border-amber-500/30 text-amber-800 px-3 py-1 font-label text-label-sm shadow-[0_2px_10px_rgba(245,158,11,0.12)] hover:shadow-[0_4px_14px_rgba(245,158,11,0.22)] hover:scale-[1.03] active:scale-95 transition-all duration-state-change cursor-pointer'
                           }
                         >
                           <span
-                            className={
-                              isPaid
-                                ? 'w-1.5 h-1.5 rounded-full bg-light-secondary'
-                                : 'w-1.5 h-1.5 rounded-full bg-light-warning'
-                            }
+                            className={`material-symbols-outlined text-[15px] ${
+                              isPaid ? 'text-emerald-600' : 'text-amber-600'
+                            }`}
                             aria-hidden="true"
-                          />
+                          >
+                            {isPaid ? 'check_circle' : 'schedule'}
+                          </span>
                           <span>{o.status}</span>
                         </button>
                       </td>
