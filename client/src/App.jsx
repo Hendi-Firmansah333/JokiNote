@@ -4,13 +4,16 @@ import SummaryCards from './components/SummaryCards';
 import MonthlyChart from './components/MonthlyChart';
 import OrderForm from './components/OrderForm';
 import OrdersTable from './components/OrdersTable';
+import TemplateLibraryCard from './components/TemplateLibraryCard';
 import Toast from './components/Toast';
 import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus, updateOrder } from './api/ordersApi';
+import { deleteTemplate, fetchTemplates, uploadTemplate } from './api/templatesApi';
 
 const DEFAULT_YEARS = [2024, 2025, 2026, 2027];
 
 export default function App() {
   const [orders, setOrders] = useState([]);
+  const [templates, setTemplates] = useState([]);
   const [activeYear, setActiveYear] = useState(2026);
   const [activeFilter, setActiveFilter] = useState('Semua');
   const [schoolFilter, setSchoolFilter] = useState('Semua');
@@ -35,8 +38,9 @@ export default function App() {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const data = await fetchOrders();
-      setOrders(data);
+      const [ordersData, templatesData] = await Promise.all([fetchOrders(), fetchTemplates()]);
+      setOrders(ordersData);
+      setTemplates(templatesData);
     } catch (err) {
       setErrorMessage(err.message || 'Gagal terhubung ke server.');
       setOrders([]);
@@ -189,6 +193,39 @@ export default function App() {
     }
   };
 
+  const handleUploadTemplate = async (payload) => {
+    const created = await uploadTemplate(payload);
+    setTemplates((prev) => [created, ...prev]);
+    setToast({
+      id: Date.now(),
+      variant: 'success',
+      title: 'Template diunggah',
+      message: `${created.title} siap diunduh.`,
+    });
+    return true;
+  };
+
+  const handleDeleteTemplate = async (tpl) => {
+    try {
+      await deleteTemplate(tpl.id);
+      setTemplates((prev) => prev.filter((t) => t.id !== tpl.id));
+      setToast({
+        id: Date.now(),
+        variant: 'delete',
+        title: 'Template dihapus',
+        message: `${tpl.title} telah dihapus.`,
+      });
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal menghapus template.');
+    }
+  };
+
+  const handleTemplateDownloaded = (id) => {
+    setTemplates((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, download_count: (Number(t.download_count) || 0) + 1 } : t))
+    );
+  };
+
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-clip">
       {/* Subtle Ambient Glass Backdrop Accents */}
@@ -261,6 +298,13 @@ export default function App() {
             isLoading={isLoading}
           />
         </div>
+
+        <TemplateLibraryCard
+          templates={templates}
+          onUploadTemplate={handleUploadTemplate}
+          onDeleteTemplate={handleDeleteTemplate}
+          onDownloaded={handleTemplateDownloaded}
+        />
       </main>
 
       <Toast toast={toast} onClose={() => setToast(null)} />

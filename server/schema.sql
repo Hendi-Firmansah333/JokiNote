@@ -32,3 +32,16 @@ INSERT INTO `orders` (`tahun`, `bulan`, `nama`, `sekolah`, `jurusan`, `harga`, `
   (2025, 11, 'Kevin Wijaya', 'SMAN 5 Bekasi', 'IPA', 160000, 'Lunas'),
   (2025, 9, 'Putri Melati', 'Univ. Diponegoro', 'Hukum', 240000, 'Lunas'),
   (2025, 5, 'Ilham Akbar', 'SMKN 4 Bogor', 'Multimedia', 140000, 'Belum Lunas');
+
+CREATE TABLE IF NOT EXISTS `templates` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` VARCHAR(150) NOT NULL,
+  `category` VARCHAR(60) NOT NULL DEFAULT 'Umum',
+  `original_name` VARCHAR(255) NOT NULL,
+  `stored_name` VARCHAR(255) NOT NULL,
+  `mime_type` VARCHAR(120) NOT NULL DEFAULT 'application/octet-stream',
+  `file_size` INT UNSIGNED NOT NULL DEFAULT 0,
+  `download_count` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

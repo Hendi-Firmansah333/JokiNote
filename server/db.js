@@ -76,6 +76,21 @@ export async function initDatabase() {
       );
     }
 
+    await bootstrapConn.query(`
+      CREATE TABLE IF NOT EXISTS \`templates\` (
+        \`id\` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+        \`title\` VARCHAR(150) NOT NULL,
+        \`category\` VARCHAR(60) NOT NULL DEFAULT 'Umum',
+        \`original_name\` VARCHAR(255) NOT NULL,
+        \`stored_name\` VARCHAR(255) NOT NULL,
+        \`mime_type\` VARCHAR(120) NOT NULL DEFAULT 'application/octet-stream',
+        \`file_size\` INT UNSIGNED NOT NULL DEFAULT 0,
+        \`download_count\` INT UNSIGNED NOT NULL DEFAULT 0,
+        \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (\`id\`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+
     initialized = true;
   } finally {
     await bootstrapConn.end();

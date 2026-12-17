@@ -7,8 +7,9 @@ Aplikasi pencatatan laporan & pembayaran jasa joki menggunakan **React (Vite + T
 - Statistik diagram garis & area modern (Per Bulan, Per Sekolah, Per Jurusan, Per Tahun)
 - Form tambah order baru dengan dropdown kaca interaktif (Sekolah/Kampus, Jurusan, Harga Jasa + input custom)
 - Filter status (`Semua`, `Belum Lunas`, `Lunas`), filter per Sekolah/Kampus, & pencarian cepat
-- Ekspor laporan langsung ke **Excel (`.xlsx`)** dan **PDF (`.pdf`)**
-- Tabel laporan *scrollable* dengan header sticky, klik badge untuk toggle status, serta **Edit** & **Hapus** dengan validasi dan konfirmasi aman
+- Ekspor laporan langsung ke **Excel (`.xlsx`)** dan **PDF (`.pdf`)** lengkap dengan 3 card statistik
+- Tabel laporan *scrollable* dengan header sticky, kolom `No`, badge status modern, serta **Edit** & **Hapus** dengan validasi dan konfirmasi aman
+- **Pustaka Template Laporan**: Upload file template dokumen (`.docx`, `.pdf`, `.xlsx`, `.pptx`, `.zip`) ke server/MySQL dan unduh kapan saja
 
 ## Persiapan Database MySQL
 1. Jalankan MySQL server (melalui **XAMPP** atau **Laragon**).
