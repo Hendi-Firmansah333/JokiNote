@@ -1,4 +1,3 @@
-import ExcelJS from 'exceljs';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { MONTH_FULL_NAMES, formatRupiah } from './format';
@@ -11,6 +10,12 @@ const THIN_BORDER = {
 };
 
 export async function exportToExcel(orders, activeYear) {
+  const mod = await import('exceljs/dist/exceljs.min.js');
+  const ExcelJS = mod?.default?.Workbook ? mod.default : mod?.Workbook ? mod : window.ExcelJS;
+  if (!ExcelJS?.Workbook) {
+    throw new Error('Gagal memuat modul ExcelJS di browser.');
+  }
+
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'JokiNote';
   workbook.created = new Date();
