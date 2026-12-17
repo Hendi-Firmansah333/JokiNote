@@ -13,6 +13,7 @@ export default function App() {
   const [activeYear, setActiveYear] = useState(2026);
   const [activeFilter, setActiveFilter] = useState('Semua');
   const [schoolFilter, setSchoolFilter] = useState('Semua');
+  const [majorFilter, setMajorFilter] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,19 +88,28 @@ export default function App() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [yearOrders]);
 
+  const majorOptions = useMemo(() => {
+    const set = new Set();
+    yearOrders.forEach((o) => {
+      if (o.jurusan) set.add(o.jurusan);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [yearOrders]);
+
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return yearOrders.filter((o) => {
       const matchesFilter = activeFilter === 'Semua' || o.status === activeFilter;
       const matchesSchool = schoolFilter === 'Semua' || o.sekolah === schoolFilter;
+      const matchesMajor = majorFilter === 'Semua' || o.jurusan === majorFilter;
       const matchesQuery =
         !q ||
         o.nama.toLowerCase().includes(q) ||
         o.sekolah.toLowerCase().includes(q) ||
         o.jurusan.toLowerCase().includes(q);
-      return matchesFilter && matchesSchool && matchesQuery;
+      return matchesFilter && matchesSchool && matchesMajor && matchesQuery;
     });
-  }, [yearOrders, activeFilter, schoolFilter, searchQuery]);
+  }, [yearOrders, activeFilter, schoolFilter, majorFilter, searchQuery]);
 
   const handleSubmitOrder = async (payload) => {
     setIsSubmitting(true);
@@ -206,6 +216,9 @@ export default function App() {
             schoolFilter={schoolFilter}
             schoolOptions={schoolOptions}
             onSchoolFilterChange={setSchoolFilter}
+            majorFilter={majorFilter}
+            majorOptions={majorOptions}
+            onMajorFilterChange={setMajorFilter}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onToggleStatus={handleToggleStatus}
