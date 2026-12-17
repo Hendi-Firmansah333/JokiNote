@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MONTH_FULL_NAMES, formatRupiah } from '../utils/format';
 
 export function EditOrderModal({ order, isSaving, onClose, onSave }) {
@@ -53,7 +54,7 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
   const glassInputClass =
     'w-full rounded-xl border border-white/80 bg-white/65 backdrop-blur-md px-3.5 py-2 font-body text-body-md text-light-on-surface shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] focus:bg-white/90 focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-all duration-state-change';
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/30 backdrop-blur-md"
       onMouseDown={(e) => {
@@ -218,7 +219,8 @@ export function EditOrderModal({ order, isSaving, onClose, onSave }) {
           </footer>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -233,7 +235,7 @@ export function DeleteConfirmModal({ order, isDeleting, onClose, onConfirm }) {
 
   if (!order) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/30 backdrop-blur-md"
       onMouseDown={(e) => {
@@ -292,6 +294,7 @@ export function DeleteConfirmModal({ order, isDeleting, onClose, onConfirm }) {
           </button>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

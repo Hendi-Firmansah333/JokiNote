@@ -17,6 +17,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
   const yearOptions = useMemo(() => {
@@ -169,7 +170,12 @@ export default function App() {
         <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-light-secondary/10 blur-3xl" />
       </div>
 
-      <Header activeYear={activeYear} yearOptions={yearOptions} onChangeYear={setActiveYear} />
+      <Header
+        activeYear={activeYear}
+        yearOptions={yearOptions}
+        onChangeYear={setActiveYear}
+        isHidden={isModalOpen}
+      />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg pt-36 sm:pt-28 pb-gutter-xl flex flex-col gap-gutter-lg">
         {errorMessage && (
@@ -224,6 +230,7 @@ export default function App() {
             onToggleStatus={handleToggleStatus}
             onUpdateOrder={handleUpdateOrder}
             onDeleteOrder={handleDeleteOrder}
+            onModalOpenChange={setIsModalOpen}
             isLoading={isLoading}
           />
         </div>

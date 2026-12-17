@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function Header({ activeYear, yearOptions, onChangeYear }) {
+export default function Header({ activeYear, yearOptions, onChangeYear, isHidden = false }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -35,10 +35,17 @@ export default function Header({ activeYear, yearOptions, onChangeYear }) {
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-30 px-gutter-md sm:px-gutter-lg pt-3 pointer-events-none">
+    <header
+      aria-hidden={isHidden}
+      className={`fixed top-0 inset-x-0 z-30 px-gutter-md sm:px-gutter-lg pt-3 pointer-events-none transition-all duration-200 ${
+        isHidden ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
+      }`}
+    >
       <nav
         aria-label="Navigasi utama"
-        className={`pointer-events-auto relative max-w-7xl mx-auto rounded-2xl border transition-all duration-300 ease-out px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md ${
+        className={`relative max-w-7xl mx-auto rounded-2xl border transition-all duration-300 ease-out px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md ${
+          isHidden ? 'pointer-events-none' : 'pointer-events-auto'
+        } ${
           isScrolled
             ? 'bg-light-surface-container-lowest/80 backdrop-blur-xl border-white/85 shadow-[0_12px_36px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.95)]'
             : 'bg-light-surface-container-lowest/65 backdrop-blur-lg border-white/75 shadow-[0_8px_28px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)]'

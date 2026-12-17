@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MONTH_NAMES, formatRupiah } from '../utils/format';
 import { exportToExcel, exportToPDF } from '../utils/exportReports';
 import GlassSelect from './GlassSelect';
@@ -23,11 +23,16 @@ export default function OrdersTable({
   onToggleStatus,
   onUpdateOrder,
   onDeleteOrder,
+  onModalOpenChange,
   isLoading,
 }) {
   const [editingOrder, setEditingOrder] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(null);
   const [isMutating, setIsMutating] = useState(false);
+
+  useEffect(() => {
+    onModalOpenChange?.(Boolean(editingOrder || deletingOrder));
+  }, [editingOrder, deletingOrder, onModalOpenChange]);
 
   const filters = [
     { label: 'Semua', count: totalCount },
