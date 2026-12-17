@@ -1,6 +1,23 @@
+import { useEffect, useState } from 'react';
+
 export default function Header({ activeYear, yearOptions, onChangeYear }) {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-20 bg-light-surface-container-lowest/75 backdrop-blur-md border-b border-light-outline-variant/60">
+    <header
+      className={`fixed top-0 inset-x-0 z-30 border-b transition-all duration-surface-enter ${
+        isScrolled
+          ? 'bg-light-surface-container-lowest/85 backdrop-blur-xl border-light-outline-variant/80 shadow-md'
+          : 'bg-light-surface-container-lowest/75 backdrop-blur-md border-light-outline-variant/60'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-sm">
           <div className="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">

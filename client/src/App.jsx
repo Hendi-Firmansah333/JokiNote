@@ -120,7 +120,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col overflow-x-clip">
       {/* Subtle Ambient Glass Backdrop Accents */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-light-primary/10 blur-3xl" />
@@ -129,7 +129,7 @@ export default function App() {
 
       <Header activeYear={activeYear} yearOptions={yearOptions} onChangeYear={setActiveYear} />
 
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg pt-32 sm:pt-24 pb-gutter-xl flex flex-col gap-gutter-lg">
         {errorMessage && (
           <div
             role="alert"
