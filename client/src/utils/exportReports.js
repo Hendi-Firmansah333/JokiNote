@@ -231,27 +231,100 @@ export function exportToExcel(orders, activeYear) {
 
 export function exportToPDF(orders, activeYear) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
-
-  doc.setFontSize(16);
-  doc.setTextColor(15, 23, 42);
-  doc.text(`JokiNote — Laporan Jasa Joki (${activeYear})`, 40, 42);
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const marginX = 40;
+  const contentWidth = pageWidth - marginX * 2;
 
   const totalAmount = orders.reduce((acc, o) => acc + (Number(o.harga) || 0), 0);
-  const paidAmount = orders
-    .filter((o) => o.status === 'Lunas')
-    .reduce((acc, o) => acc + (Number(o.harga) || 0), 0);
+  const paidOrders = orders.filter((o) => o.status === 'Lunas');
+  const unpaidOrders = orders.filter((o) => o.status !== 'Lunas');
+  const paidAmount = paidOrders.reduce((acc, o) => acc + (Number(o.harga) || 0), 0);
   const unpaidAmount = totalAmount - paidAmount;
+  const paidPct = totalAmount > 0 ? Math.round((paidAmount / totalAmount) * 100) : 0;
+  const unpaidPct = totalAmount > 0 ? Math.round((unpaidAmount / totalAmount) * 100) : 0;
 
-  doc.setFontSize(10);
+  // Header Accent & Title
+  doc.setFillColor(29, 78, 216);
+  doc.roundedRect(marginX, 32, 6, 30, 3, 3, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(17);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`JokiNote — Laporan Jasa Joki (${activeYear})`, marginX + 14, 46);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
   doc.setTextColor(71, 85, 105);
-  doc.text(
-    `Total: ${orders.length} order (${formatRupiah(totalAmount)})  |  Lunas: ${formatRupiah(paidAmount)}  |  Belum Lunas: ${formatRupiah(unpaidAmount)}`,
-    40,
-    62
-  );
+  const printedAt = new Date().toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+  doc.text(`Ringkasan Omzet & Data Order  •  Dicetak ${printedAt}`, marginX + 14, 61);
 
+  // 3 Statistic Cards
+  const cardGap = 12;
+  const cardWidth = (contentWidth - cardGap * 2) / 3;
+  const cardY = 76;
+  const cardH = 58;
+
+  const statCards = [
+    {
+      label: 'TOTAL NILAI ORDER',
+      value: formatRupiah(totalAmount),
+      sub: `${orders.length} order tahun ${activeYear}`,
+      bg: [239, 246, 255],
+      border: [147, 197, 253],
+      labelColor: [30, 64, 175],
+      valColor: [15, 23, 42],
+    },
+    {
+      label: 'SUDAH LUNAS',
+      value: formatRupiah(paidAmount),
+      sub: `${paidOrders.length} order (${paidPct}%)`,
+      bg: [236, 253, 245],
+      border: [110, 231, 183],
+      labelColor: [6, 95, 70],
+      valColor: [4, 120, 87],
+    },
+    {
+      label: 'BELUM LUNAS',
+      value: formatRupiah(unpaidAmount),
+      sub: `${unpaidOrders.length} order (${unpaidPct}%)`,
+      bg: [255, 251, 235],
+      border: [252, 211, 77],
+      labelColor: [146, 64, 14],
+      valColor: [180, 83, 9],
+    },
+  ];
+
+  statCards.forEach((card, idx) => {
+    const x = marginX + idx * (cardWidth + cardGap);
+    doc.setFillColor(...card.bg);
+    doc.setDrawColor(...card.border);
+    doc.setLineWidth(1);
+    doc.roundedRect(x, cardY, cardWidth, cardH, 8, 8, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...card.labelColor);
+    doc.text(card.label, x + 12, cardY + 17);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.setTextColor(...card.valColor);
+    doc.text(card.value, x + 12, cardY + 36);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text(card.sub, x + 12, cardY + 50);
+  });
+
+  // Table
   autoTable(doc, {
-    startY: 78,
+    startY: cardY + cardH + 16,
+    margin: { left: marginX, right: marginX },
     head: [['No', 'Nama Klien', 'Sekolah / Kampus', 'Jurusan', 'Bulan', 'Harga', 'Status']],
     body: orders.map((o, idx) => [
       idx + 1,
@@ -262,18 +335,58 @@ export function exportToPDF(orders, activeYear) {
       formatRupiah(o.harga),
       o.status,
     ]),
+    foot: [['', 'TOTAL KESELURUHAN', '', '', '', formatRupiah(totalAmount), `${orders.length} Order`]],
     styles: {
       fontSize: 9,
-      cellPadding: 6,
+      cellPadding: 7,
       textColor: [15, 23, 42],
+      lineColor: [226, 232, 240],
+      lineWidth: 0.5,
     },
     headStyles: {
       fillColor: [29, 78, 216],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
     },
+    footStyles: {
+      fillColor: [239, 246, 255],
+      textColor: [30, 58, 138],
+      fontStyle: 'bold',
+    },
     alternateRowStyles: {
       fillColor: [248, 250, 252],
+    },
+    columnStyles: {
+      0: { halign: 'center', cellWidth: 34 },
+      4: { halign: 'center' },
+      5: { halign: 'right' },
+      6: { halign: 'center' },
+    },
+    didParseCell: (data) => {
+      if (data.section === 'body' && data.column.index === 6) {
+        const isPaid = data.cell.raw === 'Lunas';
+        data.cell.styles.fillColor = isPaid ? [220, 252, 231] : [254, 226, 226];
+        data.cell.styles.textColor = isPaid ? [22, 101, 52] : [153, 27, 27];
+        data.cell.styles.fontStyle = 'bold';
+      }
+      if (data.section === 'foot' && data.column.index === 5) {
+        data.cell.styles.halign = 'right';
+      }
+      if (data.section === 'foot' && data.column.index === 6) {
+        data.cell.styles.halign = 'center';
+      }
+    },
+    didDrawPage: (data) => {
+      const pageCount = doc.internal.getNumberOfPages();
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        `JokiNote  •  Halaman ${data.pageNumber} dari ${pageCount}`,
+        pageWidth - marginX,
+        doc.internal.pageSize.getHeight() - 20,
+        { align: 'right' }
+      );
     },
   });
 
