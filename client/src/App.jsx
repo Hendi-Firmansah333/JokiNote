@@ -5,13 +5,17 @@ import MonthlyChart from './components/MonthlyChart';
 import OrderForm from './components/OrderForm';
 import OrdersTable from './components/OrdersTable';
 import TemplateLibraryCard from './components/TemplateLibraryCard';
+import AuthPage from './components/AuthPage';
 import Toast from './components/Toast';
+import { clearStoredToken, fetchCurrentUser, getStoredToken } from './api/authApi';
 import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus, updateOrder } from './api/ordersApi';
 import { deleteTemplate, fetchTemplates, uploadTemplate } from './api/templatesApi';
 
 const DEFAULT_YEARS = [2024, 2025, 2026, 2027];
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(() => Boolean(getStoredToken()));
   const [orders, setOrders] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [activeYear, setActiveYear] = useState(2026);
@@ -25,6 +29,26 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token) {
+      setIsCheckingAuth(false);
+      return;
+    }
+
+    fetchCurrentUser()
+      .then((res) => {
+        setUser(res.user);
+      })
+      .catch(() => {
+        clearStoredToken();
+        setUser(null);
+      })
+      .finally(() => {
+        setIsCheckingAuth(false);
+      });
+  }, []);
+
   const yearOptions = useMemo(() => {
     const set = new Set(DEFAULT_YEARS);
     set.add(activeYear);
@@ -35,6 +59,7 @@ export default function App() {
   }, [activeYear, orders]);
 
   const loadOrders = useCallback(async () => {
+    if (!user) return;
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -42,16 +67,46 @@ export default function App() {
       setOrders(ordersData);
       setTemplates(templatesData);
     } catch (err) {
+      if (err.status === 401) {
+        clearStoredToken();
+        setUser(null);
+        return;
+      }
       setErrorMessage(err.message || 'Gagal terhubung ke server.');
       setOrders([]);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    loadOrders();
-  }, [loadOrders]);
+    if (user) {
+      loadOrders();
+    }
+  }, [user, loadOrders]);
+
+  const handleAuthSuccess = (authedUser, mode) => {
+    setUser(authedUser);
+    setToast({
+      id: Date.now(),
+      variant: 'success',
+      title: mode === 'register' ? 'Akun berhasil dibuat' : 'Berhasil masuk',
+      message: `Selamat datang, ${authedUser.name}!`,
+    });
+  };
+
+  const handleLogout = () => {
+    clearStoredToken();
+    setUser(null);
+    setOrders([]);
+    setTemplates([]);
+    setToast({
+      id: Date.now(),
+      variant: 'info',
+      title: 'Berhasil keluar',
+      message: 'Sesi Anda telah diakhiri.',
+    });
+  };
 
   const yearOrders = useMemo(
     () => orders.filter((o) => Number(o.tahun) === activeYear),
@@ -228,6 +283,26 @@ export default function App() {
     );
   };
 
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-gutter-md">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-xl border border-white/85 px-6 py-4 shadow-sm flex items-center gap-3">
+          <span className="w-2.5 h-2.5 rounded-full bg-light-primary animate-pulse" />
+          <span className="font-label text-label-lg text-light-on-surface">Memuat sesi JokiNote...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <AuthPage onAuthSuccess={handleAuthSuccess} />
+        <Toast toast={toast} onClose={() => setToast(null)} />
+      </>
+    );
+  }
+
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-clip">
       {/* Subtle Ambient Glass Backdrop Accents */}
@@ -241,6 +316,8 @@ export default function App() {
         yearOptions={yearOptions}
         onChangeYear={setActiveYear}
         isHidden={isModalOpen}
+        user={user}
+        onLogout={handleLogout}
       />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg pt-36 sm:pt-28 pb-gutter-xl flex flex-col gap-gutter-lg">

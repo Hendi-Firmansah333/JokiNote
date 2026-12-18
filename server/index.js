@@ -5,9 +5,13 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import multer from 'multer';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { initDatabase, pool } from './db.js';
 
 dotenv.config();
+
+const JWT_SECRET = process.env.JWT_SECRET || 'jokinote-dev-secret-2026';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,6 +54,30 @@ async function ensureDbReady(req, res, next) {
   }
 }
 
+function signAuthToken(user) {
+  return jwt.sign({ id: user.id, name: user.name, email: user.email }, JWT_SECRET, {
+    expiresIn: '7d',
+  });
+}
+
+function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const queryToken = typeof req.query?.token === 'string' ? req.query.token.trim() : '';
+  const token = bearerToken || queryToken;
+
+  if (!token) {
+    return res.status(401).json({ error: 'Sesi tidak ditemukan. Silakan login terlebih dahulu.' });
+  }
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    return next();
+  } catch {
+    return res.status(401).json({ error: 'Sesi berakhir atau token tidak valid. Silakan login kembali.' });
+  }
+}
+
 app.get('/api/health', async (_req, res) => {
   try {
     await initDatabase();
@@ -64,7 +92,91 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
-app.get('/api/orders', ensureDbReady, async (req, res) => {
+// ========================
+// Auth Routes
+// ========================
+app.post('/api/auth/register', ensureDbReady, async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ error: 'Nama lengkap minimal 2 karakter.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Format email tidak valid.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Kata sandi minimal 6 karakter.' });
+    }
+
+    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'Email sudah terdaftar. Silakan masuk.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const [result] = await pool.query(
+      'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
+      [name.slice(0, 100), email.slice(0, 150), passwordHash]
+    );
+
+    const user = { id: result.insertId, name: name.slice(0, 100), email: email.slice(0, 150) };
+    const token = signAuthToken(user);
+    res.status(201).json({ token, user });
+  } catch (err) {
+    console.error('POST /api/auth/register error:', err);
+    res.status(500).json({ error: 'Gagal mendaftarkan akun.' });
+  }
+});
+
+app.post('/api/auth/login', ensureDbReady, async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email dan kata sandi wajib diisi.' });
+    }
+
+    const [rows] = await pool.query(
+      'SELECT id, name, email, password_hash FROM users WHERE email = ?',
+      [email]
+    );
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Email atau kata sandi salah.' });
+    }
+
+    const found = rows[0];
+    const isMatch = await bcrypt.compare(password, found.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Email atau kata sandi salah.' });
+    }
+
+    const user = { id: found.id, name: found.name, email: found.email };
+    const token = signAuthToken(user);
+    res.json({ token, user });
+  } catch (err) {
+    console.error('POST /api/auth/login error:', err);
+    res.status(500).json({ error: 'Gagal melakukan login.' });
+  }
+});
+
+app.get('/api/auth/me', ensureDbReady, requireAuth, async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT id, name, email FROM users WHERE id = ?', [req.user.id]);
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Akun tidak ditemukan.' });
+    }
+    res.json({ user: rows[0] });
+  } catch (err) {
+    console.error('GET /api/auth/me error:', err);
+    res.status(500).json({ error: 'Gagal memverifikasi sesi.' });
+  }
+});
+
+app.get('/api/orders', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const { tahun } = req.query;
     let sql =
@@ -89,7 +201,7 @@ app.get('/api/orders', ensureDbReady, async (req, res) => {
   }
 });
 
-app.post('/api/orders', ensureDbReady, async (req, res) => {
+app.post('/api/orders', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const { tahun, bulan, nama, sekolah, jurusan, harga, status } = req.body;
 
@@ -128,7 +240,7 @@ app.post('/api/orders', ensureDbReady, async (req, res) => {
   }
 });
 
-app.put('/api/orders/:id', ensureDbReady, async (req, res) => {
+app.put('/api/orders/:id', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
@@ -175,7 +287,7 @@ app.put('/api/orders/:id', ensureDbReady, async (req, res) => {
   }
 });
 
-app.patch('/api/orders/:id/status', ensureDbReady, async (req, res) => {
+app.patch('/api/orders/:id/status', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
@@ -209,7 +321,7 @@ app.patch('/api/orders/:id/status', ensureDbReady, async (req, res) => {
   }
 });
 
-app.delete('/api/orders/:id', ensureDbReady, async (req, res) => {
+app.delete('/api/orders/:id', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
@@ -231,7 +343,7 @@ app.delete('/api/orders/:id', ensureDbReady, async (req, res) => {
 // ========================
 // Template Laporan Routes
 // ========================
-app.get('/api/templates', ensureDbReady, async (_req, res) => {
+app.get('/api/templates', ensureDbReady, requireAuth, async (_req, res) => {
   try {
     const [rows] = await pool.query(
       'SELECT id, title, category, original_name, mime_type, file_size, download_count, created_at FROM templates ORDER BY id DESC'
@@ -243,7 +355,7 @@ app.get('/api/templates', ensureDbReady, async (_req, res) => {
   }
 });
 
-app.post('/api/templates', ensureDbReady, upload.single('file'), async (req, res) => {
+app.post('/api/templates', ensureDbReady, requireAuth, upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'File template wajib dipilih.' });
@@ -278,7 +390,7 @@ app.post('/api/templates', ensureDbReady, upload.single('file'), async (req, res
   }
 });
 
-app.get('/api/templates/:id/download', ensureDbReady, async (req, res) => {
+app.get('/api/templates/:id/download', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
@@ -307,7 +419,7 @@ app.get('/api/templates/:id/download', ensureDbReady, async (req, res) => {
   }
 });
 
-app.delete('/api/templates/:id', ensureDbReady, async (req, res) => {
+app.delete('/api/templates/:id', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {

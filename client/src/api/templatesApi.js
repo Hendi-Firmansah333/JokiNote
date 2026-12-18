@@ -1,15 +1,21 @@
+import { getAuthHeaders, getStoredToken } from './authApi';
+
 const API_BASE = '/api';
 
 async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || data.message || `Request gagal (${res.status})`);
+    const err = new Error(data.error || data.message || `Request gagal (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
 
 export async function fetchTemplates() {
-  const res = await fetch(`${API_BASE}/templates`);
+  const res = await fetch(`${API_BASE}/templates`, {
+    headers: getAuthHeaders(),
+  });
   return handleResponse(res);
 }
 
@@ -21,6 +27,7 @@ export async function uploadTemplate({ file, title, category }) {
 
   const res = await fetch(`${API_BASE}/templates`, {
     method: 'POST',
+    headers: getAuthHeaders(),
     body: formData,
   });
   return handleResponse(res);
@@ -29,10 +36,12 @@ export async function uploadTemplate({ file, title, category }) {
 export async function deleteTemplate(id) {
   const res = await fetch(`${API_BASE}/templates/${id}`, {
     method: 'DELETE',
+    headers: getAuthHeaders(),
   });
   return handleResponse(res);
 }
 
 export function getTemplateDownloadUrl(id) {
-  return `${API_BASE}/templates/${id}/download`;
+  const token = getStoredToken();
+  return `${API_BASE}/templates/${id}/download${token ? `?token=${encodeURIComponent(token)}` : ''}`;
 }

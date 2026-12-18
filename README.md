@@ -3,6 +3,7 @@
 Aplikasi pencatatan laporan & pembayaran jasa joki menggunakan **React (Vite + Tailwind CSS)**, **Express.js**, dan database **MySQL**.
 
 ## Fitur
+- **Autentikasi Login & Register** dengan tampilan *glassmorphism*, password terenkripsi (`bcryptjs`), dan sesi JWT tersimpan di MySQL (`users`)
 - Ringkasan omzet tahunan (Total Nilai Order, Sudah Lunas, Belum Lunas) dengan kartu glassmorphism & progress bar
 - Statistik diagram garis & area modern (Per Bulan, Per Sekolah, Per Jurusan, Per Tahun)
 - Form tambah order baru dengan dropdown kaca interaktif (Sekolah/Kampus, Jurusan, Harga Jasa + input custom)
