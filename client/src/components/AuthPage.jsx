@@ -10,12 +10,14 @@ export default function AuthPage({ onAuthSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const isRegister = mode === 'register';
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setError('');
+    setSuccessMsg('');
   };
 
   const handleSubmit = async (e) => {
@@ -44,13 +46,23 @@ export default function AuthPage({ onAuthSuccess }) {
     }
 
     setIsSubmitting(true);
+    setSuccessMsg('');
     try {
-      const result = isRegister
-        ? await registerUser({ name: name.trim(), email: cleanEmail, password })
-        : await loginUser({ email: cleanEmail, password });
-
-      setStoredToken(result.token);
-      onAuthSuccess(result.user, isRegister ? 'register' : 'login');
+      if (isRegister) {
+        const result = await registerUser({ name: name.trim(), email: cleanEmail, password });
+        setMode('login');
+        setName('');
+        setPassword('');
+        setConfirmPassword('');
+        setEmail(cleanEmail);
+        setSuccessMsg(
+          result.message || 'Registrasi berhasil! Silakan masuk menggunakan email dan kata sandi Anda.'
+        );
+      } else {
+        const result = await loginUser({ email: cleanEmail, password });
+        setStoredToken(result.token);
+        onAuthSuccess(result.user, 'login');
+      }
     } catch (err) {
       setError(err.message || 'Terjadi kesalahan autentikasi.');
     } finally {
@@ -128,6 +140,18 @@ export default function AuthPage({ onAuthSuccess }) {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="relative z-10 flex flex-col gap-3.5">
+            {successMsg && (
+              <div
+                role="status"
+                className="rounded-xl bg-light-secondary-container/90 border border-light-secondary/30 px-3.5 py-2.5 font-body text-body-sm text-light-on-secondary-container flex items-center gap-2 animate-card-enter"
+              >
+                <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+                  check_circle
+                </span>
+                <span>{successMsg}</span>
+              </div>
+            )}
+
             {error && (
               <div
                 role="alert"

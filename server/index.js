@@ -123,8 +123,11 @@ app.post('/api/auth/register', ensureDbReady, async (req, res) => {
     );
 
     const user = { id: result.insertId, name: name.slice(0, 100), email: email.slice(0, 150) };
-    const token = signAuthToken(user);
-    res.status(201).json({ token, user });
+    res.status(201).json({
+      registered: true,
+      user,
+      message: 'Registrasi berhasil! Silakan login menggunakan akun Anda.',
+    });
   } catch (err) {
     console.error('POST /api/auth/register error:', err);
     res.status(500).json({ error: 'Gagal mendaftarkan akun.' });
@@ -180,15 +183,15 @@ app.get('/api/orders', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const { tahun } = req.query;
     let sql =
-      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders';
-    const params = [];
+      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE user_id = ?';
+    const params = [req.user.id];
 
     if (tahun !== undefined && tahun !== '') {
       const parsedYear = Number(tahun);
       if (!Number.isInteger(parsedYear) || parsedYear < 2000 || parsedYear > 2100) {
         return res.status(400).json({ error: 'Parameter tahun tidak valid.' });
       }
-      sql += ' WHERE tahun = ?';
+      sql += ' AND tahun = ?';
       params.push(parsedYear);
     }
 
@@ -224,13 +227,13 @@ app.post('/api/orders', ensureDbReady, requireAuth, async (req, res) => {
     }
 
     const [result] = await pool.query(
-      'INSERT INTO orders (tahun, bulan, nama, sekolah, jurusan, harga, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [parsedTahun, parsedBulan, cleanNama, cleanSekolah, cleanJurusan, parsedHarga, cleanStatus]
+      'INSERT INTO orders (user_id, tahun, bulan, nama, sekolah, jurusan, harga, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [req.user.id, parsedTahun, parsedBulan, cleanNama, cleanSekolah, cleanJurusan, parsedHarga, cleanStatus]
     );
 
     const [createdRows] = await pool.query(
-      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ?',
-      [result.insertId]
+      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ? AND user_id = ?',
+      [result.insertId, req.user.id]
     );
 
     res.status(201).json(createdRows[0]);
@@ -267,8 +270,8 @@ app.put('/api/orders/:id', ensureDbReady, requireAuth, async (req, res) => {
     }
 
     const [result] = await pool.query(
-      'UPDATE orders SET tahun = ?, bulan = ?, nama = ?, sekolah = ?, jurusan = ?, harga = ?, status = ? WHERE id = ?',
-      [parsedTahun, parsedBulan, cleanNama, cleanSekolah, cleanJurusan, parsedHarga, cleanStatus, id]
+      'UPDATE orders SET tahun = ?, bulan = ?, nama = ?, sekolah = ?, jurusan = ?, harga = ?, status = ? WHERE id = ? AND user_id = ?',
+      [parsedTahun, parsedBulan, cleanNama, cleanSekolah, cleanJurusan, parsedHarga, cleanStatus, id, req.user.id]
     );
 
     if (result.affectedRows === 0) {
@@ -276,8 +279,8 @@ app.put('/api/orders/:id', ensureDbReady, requireAuth, async (req, res) => {
     }
 
     const [updatedRows] = await pool.query(
-      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ?',
-      [id]
+      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ? AND user_id = ?',
+      [id, req.user.id]
     );
 
     res.json(updatedRows[0]);
@@ -294,7 +297,10 @@ app.patch('/api/orders/:id/status', ensureDbReady, requireAuth, async (req, res)
       return res.status(400).json({ error: 'ID order tidak valid.' });
     }
 
-    const [existing] = await pool.query('SELECT id, status FROM orders WHERE id = ?', [id]);
+    const [existing] = await pool.query('SELECT id, status FROM orders WHERE id = ? AND user_id = ?', [
+      id,
+      req.user.id,
+    ]);
     if (existing.length === 0) {
       return res.status(404).json({ error: 'Order tidak ditemukan.' });
     }
@@ -307,11 +313,11 @@ app.patch('/api/orders/:id/status', ensureDbReady, requireAuth, async (req, res)
           ? 'Belum Lunas'
           : 'Lunas';
 
-    await pool.query('UPDATE orders SET status = ? WHERE id = ?', [nextStatus, id]);
+    await pool.query('UPDATE orders SET status = ? WHERE id = ? AND user_id = ?', [nextStatus, id, req.user.id]);
 
     const [updatedRows] = await pool.query(
-      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ?',
-      [id]
+      'SELECT id, tahun, bulan, nama, sekolah, jurusan, harga, status, created_at, updated_at FROM orders WHERE id = ? AND user_id = ?',
+      [id, req.user.id]
     );
 
     res.json(updatedRows[0]);
@@ -328,7 +334,7 @@ app.delete('/api/orders/:id', ensureDbReady, requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'ID order tidak valid.' });
     }
 
-    const [result] = await pool.query('DELETE FROM orders WHERE id = ?', [id]);
+    const [result] = await pool.query('DELETE FROM orders WHERE id = ? AND user_id = ?', [id, req.user.id]);
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Order tidak ditemukan.' });
     }
@@ -343,10 +349,11 @@ app.delete('/api/orders/:id', ensureDbReady, requireAuth, async (req, res) => {
 // ========================
 // Template Laporan Routes
 // ========================
-app.get('/api/templates', ensureDbReady, requireAuth, async (_req, res) => {
+app.get('/api/templates', ensureDbReady, requireAuth, async (req, res) => {
   try {
     const [rows] = await pool.query(
-      'SELECT id, title, category, original_name, mime_type, file_size, download_count, created_at FROM templates ORDER BY id DESC'
+      'SELECT id, title, category, original_name, mime_type, file_size, download_count, created_at FROM templates WHERE user_id = ? ORDER BY id DESC',
+      [req.user.id]
     );
     res.json(rows);
   } catch (err) {
@@ -367,8 +374,9 @@ app.post('/api/templates', ensureDbReady, requireAuth, upload.single('file'), as
     const category = String(req.body?.category || 'Umum').trim() || 'Umum';
 
     const [result] = await pool.query(
-      'INSERT INTO templates (title, category, original_name, stored_name, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO templates (user_id, title, category, original_name, stored_name, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [
+        req.user.id,
         title.slice(0, 150),
         category.slice(0, 60),
         req.file.originalname.slice(0, 255),
@@ -379,8 +387,8 @@ app.post('/api/templates', ensureDbReady, requireAuth, upload.single('file'), as
     );
 
     const [rows] = await pool.query(
-      'SELECT id, title, category, original_name, mime_type, file_size, download_count, created_at FROM templates WHERE id = ?',
-      [result.insertId]
+      'SELECT id, title, category, original_name, mime_type, file_size, download_count, created_at FROM templates WHERE id = ? AND user_id = ?',
+      [result.insertId, req.user.id]
     );
 
     res.status(201).json(rows[0]);
@@ -398,8 +406,8 @@ app.get('/api/templates/:id/download', ensureDbReady, requireAuth, async (req, r
     }
 
     const [rows] = await pool.query(
-      'SELECT id, original_name, stored_name FROM templates WHERE id = ?',
-      [id]
+      'SELECT id, original_name, stored_name FROM templates WHERE id = ? AND user_id = ?',
+      [id, req.user.id]
     );
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Template tidak ditemukan.' });
@@ -411,7 +419,10 @@ app.get('/api/templates/:id/download', ensureDbReady, requireAuth, async (req, r
       return res.status(404).json({ error: 'File fisik template tidak ditemukan di server.' });
     }
 
-    await pool.query('UPDATE templates SET download_count = download_count + 1 WHERE id = ?', [id]);
+    await pool.query('UPDATE templates SET download_count = download_count + 1 WHERE id = ? AND user_id = ?', [
+      id,
+      req.user.id,
+    ]);
     res.download(filePath, tpl.original_name);
   } catch (err) {
     console.error('GET /api/templates/:id/download error:', err);
@@ -426,7 +437,10 @@ app.delete('/api/templates/:id', ensureDbReady, requireAuth, async (req, res) =>
       return res.status(400).json({ error: 'ID template tidak valid.' });
     }
 
-    const [rows] = await pool.query('SELECT id, stored_name FROM templates WHERE id = ?', [id]);
+    const [rows] = await pool.query('SELECT id, stored_name FROM templates WHERE id = ? AND user_id = ?', [
+      id,
+      req.user.id,
+    ]);
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Template tidak ditemukan.' });
     }
@@ -436,7 +450,7 @@ app.delete('/api/templates/:id', ensureDbReady, requireAuth, async (req, res) =>
       fs.unlinkSync(filePath);
     }
 
-    await pool.query('DELETE FROM templates WHERE id = ?', [id]);
+    await pool.query('DELETE FROM templates WHERE id = ? AND user_id = ?', [id, req.user.id]);
     res.json({ deleted: true, id });
   } catch (err) {
     console.error('DELETE /api/templates/:id error:', err);
