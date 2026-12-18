@@ -3,6 +3,15 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const useSsl = process.env.DB_SSL === 'true';
+
+const sslConfig = useSsl
+  ? {
+      minVersion: 'TLSv1.2',
+      rejectUnauthorized: true,
+    }
+  : undefined;
+
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT || 3306),
@@ -12,6 +21,7 @@ const dbConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  ...(sslConfig ? { ssl: sslConfig } : {}),
 };
 
 export const pool = mysql.createPool(dbConfig);
@@ -26,7 +36,7 @@ async function ensureColumn(conn, tableName, columnName, alterSql) {
 }
 
 /**
- * Ensures the MySQL database and tables (`users`, `orders`, `templates`) exist.
+ * Ensures the MySQL/TiDB database and tables (`users`, `orders`, `templates`) exist.
  */
 export async function initDatabase() {
   if (initialized) return;
@@ -36,6 +46,7 @@ export async function initDatabase() {
     port: dbConfig.port,
     user: dbConfig.user,
     password: dbConfig.password,
+    ...(sslConfig ? { ssl: sslConfig } : {}),
   });
 
   try {
@@ -83,9 +94,10 @@ export async function initDatabase() {
         \`title\` VARCHAR(150) NOT NULL,
         \`category\` VARCHAR(60) NOT NULL DEFAULT 'Umum',
         \`original_name\` VARCHAR(255) NOT NULL,
-        \`stored_name\` VARCHAR(255) NOT NULL,
+        \`stored_name\` VARCHAR(255) NOT NULL DEFAULT '',
         \`mime_type\` VARCHAR(120) NOT NULL DEFAULT 'application/octet-stream',
         \`file_size\` INT UNSIGNED NOT NULL DEFAULT 0,
+        \`file_data\` LONGBLOB NULL,
         \`download_count\` INT UNSIGNED NOT NULL DEFAULT 0,
         \`created_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (\`id\`),
@@ -104,6 +116,12 @@ export async function initDatabase() {
       'templates',
       'user_id',
       'ALTER TABLE `templates` ADD COLUMN `user_id` INT UNSIGNED NULL AFTER `id`, ADD INDEX `idx_templates_user_id` (`user_id`)'
+    );
+    await ensureColumn(
+      bootstrapConn,
+      'templates',
+      'file_data',
+      'ALTER TABLE `templates` ADD COLUMN `file_data` LONGBLOB NULL AFTER `file_size`'
     );
 
     initialized = true;

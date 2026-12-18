@@ -27,3 +27,10 @@ npm run install:all
 npm run dev
 ```
 Buka browser ke `http://localhost:5173`.
+
+## Deploy Gratis (Vercel + TiDB Cloud)
+Project ini sudah dilengkapi `vercel.json` dan `api/index.js` untuk deploy langsung ke **Vercel** dengan database **TiDB Cloud Serverless**:
+1. Buat cluster gratis di [TiDB Cloud](https://tidbcloud.com) dan catat kredensial koneksi (`Host`, `Port`, `User`, `Password`).
+2. Import repository GitHub ini di [Vercel](https://vercel.com), lalu tambahkan Environment Variables:
+   - `DB_HOST`, `DB_PORT` (`4000`), `DB_USER`, `DB_PASSWORD`, `DB_NAME` (`jokinote`), `DB_SSL` (`true`), dan `JWT_SECRET`.
+3. Klik **Deploy**. Tabel database akan otomatis dibuat pada request pertama.

@@ -134,6 +134,10 @@ export default function TemplateLibraryCard({
   const pickFile = (file) => {
     if (!file) return;
     setError('');
+    if (file.size > 4 * 1024 * 1024) {
+      setError('Ukuran file maksimal 4 MB agar kompatibel dengan server.');
+      return;
+    }
     setSelectedFile(file);
     if (!title.trim()) {
       const base = file.name.replace(/\.[^/.]+$/, '');
@@ -285,7 +289,7 @@ export default function TemplateLibraryCard({
                     Klik atau seret file template ke sini
                   </p>
                   <p className="font-body text-body-sm text-light-on-surface-variant mt-0.5">
-                    DOCX, PDF, XLSX, PPTX, ZIP (Maks. 20 MB)
+                    DOCX, PDF, XLSX, PPTX, ZIP (Maks. 4 MB)
                   </p>
                 </div>
               )}

@@ -16,20 +16,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'jokinote-dev-secret-2026';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const TEMPLATES_DIR = path.join(__dirname, 'uploads', 'templates');
-fs.mkdirSync(TEMPLATES_DIR, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, TEMPLATES_DIR),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
-    cb(null, uniqueName);
-  },
-});
 
 const upload = multer({
-  storage,
-  limits: { fileSize: 20 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024 },
 });
 
 const app = express();
@@ -374,15 +364,16 @@ app.post('/api/templates', ensureDbReady, requireAuth, upload.single('file'), as
     const category = String(req.body?.category || 'Umum').trim() || 'Umum';
 
     const [result] = await pool.query(
-      'INSERT INTO templates (user_id, title, category, original_name, stored_name, mime_type, file_size) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO templates (user_id, title, category, original_name, stored_name, mime_type, file_size, file_data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       [
         req.user.id,
         title.slice(0, 150),
         category.slice(0, 60),
         req.file.originalname.slice(0, 255),
-        req.file.filename,
+        '',
         req.file.mimetype || 'application/octet-stream',
         req.file.size,
+        req.file.buffer,
       ]
     );
 
@@ -406,7 +397,7 @@ app.get('/api/templates/:id/download', ensureDbReady, requireAuth, async (req, r
     }
 
     const [rows] = await pool.query(
-      'SELECT id, original_name, stored_name FROM templates WHERE id = ? AND user_id = ?',
+      'SELECT id, original_name, stored_name, mime_type, file_data FROM templates WHERE id = ? AND user_id = ?',
       [id, req.user.id]
     );
     if (rows.length === 0) {
@@ -414,16 +405,26 @@ app.get('/api/templates/:id/download', ensureDbReady, requireAuth, async (req, r
     }
 
     const tpl = rows[0];
-    const filePath = path.join(TEMPLATES_DIR, tpl.stored_name);
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ error: 'File fisik template tidak ditemukan di server.' });
-    }
-
     await pool.query('UPDATE templates SET download_count = download_count + 1 WHERE id = ? AND user_id = ?', [
       id,
       req.user.id,
     ]);
-    res.download(filePath, tpl.original_name);
+
+    if (tpl.file_data) {
+      res.setHeader('Content-Type', tpl.mime_type || 'application/octet-stream');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${encodeURIComponent(tpl.original_name)}"`
+      );
+      return res.send(tpl.file_data);
+    }
+
+    const filePath = tpl.stored_name ? path.join(TEMPLATES_DIR, tpl.stored_name) : '';
+    if (!filePath || !fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'File fisik template tidak ditemukan di server.' });
+    }
+
+    return res.download(filePath, tpl.original_name);
   } catch (err) {
     console.error('GET /api/templates/:id/download error:', err);
     res.status(500).json({ error: 'Gagal mengunduh template.' });
@@ -445,8 +446,8 @@ app.delete('/api/templates/:id', ensureDbReady, requireAuth, async (req, res) =>
       return res.status(404).json({ error: 'Template tidak ditemukan.' });
     }
 
-    const filePath = path.join(TEMPLATES_DIR, rows[0].stored_name);
-    if (fs.existsSync(filePath)) {
+    const filePath = rows[0].stored_name ? path.join(TEMPLATES_DIR, rows[0].stored_name) : '';
+    if (filePath && fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }
 
@@ -458,13 +459,17 @@ app.delete('/api/templates/:id', ensureDbReady, requireAuth, async (req, res) =>
   }
 });
 
-app.listen(PORT, async () => {
-  console.log(`JokiNote API running on http://localhost:${PORT}`);
-  try {
-    await initDatabase();
-    console.log('MySQL database initialized and ready.');
-  } catch (err) {
-    console.warn('MySQL not reachable at startup:', err.message);
-    console.warn('Start MySQL (XAMPP/Laragon) and the API will auto-initialize on the next request.');
-  }
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, async () => {
+    console.log(`JokiNote API running on http://localhost:${PORT}`);
+    try {
+      await initDatabase();
+      console.log('MySQL database initialized and ready.');
+    } catch (err) {
+      console.warn('MySQL not reachable at startup:', err.message);
+      console.warn('Start MySQL (XAMPP/Laragon) and the API will auto-initialize on the next request.');
+    }
+  });
+}
+
+export default app;
