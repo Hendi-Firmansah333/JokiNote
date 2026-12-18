@@ -321,7 +321,7 @@ export default function App() {
         onLogout={() => setIsLogoutOpen(true)}
       />
 
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg pt-36 sm:pt-28 pb-gutter-xl flex flex-col gap-gutter-lg">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-gutter-lg pt-32 sm:pt-28 pb-gutter-xl flex flex-col gap-gutter-lg">
         {errorMessage && (
           <div
             role="alert"

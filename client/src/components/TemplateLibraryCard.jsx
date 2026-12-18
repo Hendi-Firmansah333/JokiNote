@@ -201,8 +201,8 @@ export default function TemplateLibraryCard({
 
         {/* Header */}
         <header className="relative z-10 flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant/45 pb-gutter-md">
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-light-primary to-blue-600 text-white flex items-center justify-center shadow-[0_6px_16px_rgba(29,78,216,0.25)]">
+          <div className="flex items-start sm:items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-light-primary to-blue-600 text-white flex items-center justify-center shadow-[0_6px_16px_rgba(29,78,216,0.25)] shrink-0">
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 folder_copy
               </span>
