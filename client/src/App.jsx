@@ -7,6 +7,7 @@ import OrdersTable from './components/OrdersTable';
 import TemplateLibraryCard from './components/TemplateLibraryCard';
 import { LogoutConfirmModal } from './components/OrderModals';
 import AuthPage from './components/AuthPage';
+import LoadingScreen from './components/LoadingScreen';
 import Toast from './components/Toast';
 import { clearStoredToken, fetchCurrentUser, getStoredToken } from './api/authApi';
 import { createOrder, deleteOrder, fetchOrders, toggleOrderStatus, updateOrder } from './api/ordersApi';
@@ -287,14 +288,7 @@ export default function App() {
   };
 
   if (isCheckingAuth) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-gutter-md">
-        <div className="rounded-2xl bg-white/70 backdrop-blur-xl border border-white/85 px-6 py-4 shadow-sm flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-light-primary animate-pulse" />
-          <span className="font-label text-label-lg text-light-on-surface">Memuat sesi JokiNote...</span>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Memeriksa sesi Anda..." />;
   }
 
   if (!user) {

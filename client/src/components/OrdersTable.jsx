@@ -293,10 +293,17 @@ export default function OrdersTable({
             </tbody>
           </table>
 
-          {/* Loading State */}
+          {/* Loading Skeleton Rows */}
           {isLoading && (
-            <div className="p-gutter-xl text-center flex flex-col items-center justify-center gap-gutter-sm">
-              <p className="font-body text-body-md text-light-on-surface-variant">Memuat data dari MySQL...</p>
+            <div className="p-gutter-md flex flex-col gap-3" aria-label="Memuat data laporan">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-12 rounded-xl bg-light-surface-container-low/80 border border-white/80 overflow-hidden relative"
+                >
+                  <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent animate-shimmer" />
+                </div>
+              ))}
             </div>
           )}
 
