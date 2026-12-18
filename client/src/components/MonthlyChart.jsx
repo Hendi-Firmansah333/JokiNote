@@ -182,13 +182,7 @@ export default function MonthlyChart({ activeYear, orders, allOrders = [], onSel
 
   return (
     <section aria-label="Grafik Analitik Omzet">
-      <article className="relative overflow-hidden bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-md">
-        {/* Ambient Glass Accent */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -left-16 w-56 h-56 rounded-full bg-light-primary/10 blur-3xl"
-        />
-
+      <article className="relative overflow-hidden bg-white/80 border border-white/85 rounded-xl p-gutter-lg shadow-[0_8px_24px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex flex-col gap-gutter-md">
         {/* Header + Tabs */}
         <header className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
           <div>
@@ -201,7 +195,7 @@ export default function MonthlyChart({ activeYear, orders, allOrders = [], onSel
             <div
               role="tablist"
               aria-label="Mode tampilan grafik"
-              className="inline-flex flex-wrap items-center gap-1 rounded-full bg-light-surface-container-low/80 backdrop-blur-md border border-white/80 p-1 shadow-inner"
+              className="inline-flex flex-wrap items-center gap-1 rounded-full bg-light-surface-container-low/90 border border-white/80 p-1 shadow-inner"
             >
               {CHART_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -245,7 +239,7 @@ export default function MonthlyChart({ activeYear, orders, allOrders = [], onSel
         </header>
 
         {/* Interactive Glass Hover Detail Strip */}
-        <div className="relative z-10 min-h-[42px] rounded-xl bg-light-surface-container-low/70 backdrop-blur-md border border-white/80 px-gutter-md py-2 flex flex-wrap items-center justify-between gap-gutter-sm transition-all duration-200">
+        <div className="relative z-10 min-h-[42px] rounded-xl bg-light-surface-container-low/80 border border-white/80 px-gutter-md py-2 flex flex-wrap items-center justify-between gap-gutter-sm transition-colors duration-150">
           {activeItem ? (
             <>
               <div className="flex items-center gap-2">
@@ -280,7 +274,7 @@ export default function MonthlyChart({ activeYear, orders, allOrders = [], onSel
               Belum ada data pada periode {activeYear}.
             </p>
           ) : (
-            <div className="w-full rounded-xl bg-light-surface-container-low/55 backdrop-blur-md border border-white/80 p-3 sm:p-4">
+            <div className="w-full rounded-xl bg-light-surface-container-low/65 border border-white/80 p-3 sm:p-4">
               <svg
                 viewBox={`0 0 ${SVG_W} ${SVG_H}`}
                 className="w-full h-56 sm:h-64 overflow-visible select-none"

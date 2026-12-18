@@ -43,12 +43,12 @@ export default function Header({ activeYear, yearOptions, onChangeYear, isHidden
     >
       <nav
         aria-label="Navigasi utama"
-        className={`relative max-w-7xl mx-auto rounded-2xl border transition-all duration-300 ease-out px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md ${
+        className={`relative max-w-7xl mx-auto rounded-2xl border transition-[background-color,box-shadow,border-color] duration-200 px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md backdrop-blur-md ${
           isHidden ? 'pointer-events-none' : 'pointer-events-auto'
         } ${
           isScrolled
-            ? 'bg-light-surface-container-lowest/80 backdrop-blur-xl border-white/85 shadow-[0_12px_36px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.95)]'
-            : 'bg-light-surface-container-lowest/65 backdrop-blur-lg border-white/75 shadow-[0_8px_28px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)]'
+            ? 'bg-white/88 border-white/90 shadow-[0_10px_30px_rgba(15,23,42,0.09),inset_0_1px_0_rgba(255,255,255,0.95)]'
+            : 'bg-white/75 border-white/80 shadow-[0_6px_22px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)]'
         }`}
       >
         {/* Brand */}

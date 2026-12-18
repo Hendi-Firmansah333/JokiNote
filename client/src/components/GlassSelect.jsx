@@ -53,10 +53,10 @@ export default function GlassSelect({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left font-body text-body-md transition-all duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary ${
+        className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left font-body text-body-md transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary ${
           isOpen
-            ? 'bg-light-surface-container-lowest/95 border-light-primary ring-1 ring-light-primary shadow-sm'
-            : 'bg-light-surface-container-lowest/75 backdrop-blur-md border-light-outline-variant/80 hover:border-light-primary/50 hover:bg-light-surface-container-lowest/90'
+            ? 'bg-white border-light-primary ring-1 ring-light-primary shadow-sm'
+            : 'bg-white/85 border-light-outline-variant/80 hover:border-light-primary/50 hover:bg-white'
         }`}
       >
         <span className="flex items-center gap-2 min-w-0">

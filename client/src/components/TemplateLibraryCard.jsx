@@ -193,12 +193,7 @@ export default function TemplateLibraryCard({
 
   return (
     <section aria-label="Pustaka Template Laporan" className="relative z-10">
-      <article className="relative bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-lg">
-        {/* Clipped Ambient Glass Glows */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
-          <div className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-light-primary/10 blur-3xl" />
-          <div className="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-light-secondary/10 blur-3xl" />
-        </div>
+      <article className="relative bg-white/80 border border-white/85 rounded-xl p-gutter-lg shadow-[0_8px_24px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex flex-col gap-gutter-lg">
 
         {/* Header */}
         <header className="relative z-10 flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant/45 pb-gutter-md">
@@ -365,7 +360,7 @@ export default function TemplateLibraryCard({
                 return (
                   <div
                     key={tpl.id}
-                    className="group rounded-2xl border border-white/80 bg-light-surface-container-lowest/75 backdrop-blur-md px-4 py-3 shadow-sm hover:bg-white/90 hover:border-light-primary/30 hover:-translate-y-0.5 transition-all duration-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 animate-card-enter"
+                    className="group rounded-2xl border border-white/85 bg-white/85 px-4 py-3 shadow-sm hover:bg-white hover:border-light-primary/30 hover:-translate-y-0.5 transition-[transform,background-color,border-color] duration-150 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 animate-card-enter"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span

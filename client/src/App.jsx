@@ -308,11 +308,15 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-clip">
-      {/* Subtle Ambient Glass Backdrop Accents */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-light-primary/10 blur-3xl" />
-        <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-light-secondary/10 blur-3xl" />
-      </div>
+      {/* Lightweight Ambient Glass Backdrop (zero GPU blur cost on scroll) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 8% 6%, rgba(29, 78, 216, 0.11), transparent 38%), radial-gradient(circle at 92% 38%, rgba(15, 118, 110, 0.10), transparent 40%)',
+        }}
+      />
 
       <Header
         activeYear={activeYear}

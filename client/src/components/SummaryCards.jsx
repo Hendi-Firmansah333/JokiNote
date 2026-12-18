@@ -91,12 +91,13 @@ export default function SummaryCards({
         <article
           key={card.key}
           style={{ animationDelay: card.delay }}
-          className={`group relative overflow-hidden h-full bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 ${card.hoverBorderClass} rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(15,23,42,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-300 ease-out flex flex-col justify-between gap-gutter-md animate-card-enter`}
+          className={`group relative overflow-hidden h-full bg-white/80 border border-white/85 ${card.hoverBorderClass} rounded-xl p-gutter-lg shadow-[0_8px_24px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(15,23,42,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] transition-[transform,box-shadow,border-color] duration-200 ease-out flex flex-col justify-between gap-gutter-md animate-card-enter`}
         >
           {/* Ambient corner glow */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full blur-2xl transition-all duration-500 group-hover:scale-125 ${card.glowClass}`}
+            className={`pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-60 transition-transform duration-300 group-hover:scale-125 ${card.glowClass}`}
+            style={{ filter: 'blur(24px)' }}
           />
 
           {/* Subtle glass sheen sweep on hover */}

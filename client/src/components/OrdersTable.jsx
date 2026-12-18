@@ -72,7 +72,7 @@ export default function OrdersTable({
   return (
     <section aria-label="Daftar Laporan Order" className="lg:col-span-8 flex flex-col gap-gutter-md">
       {/* Toolbar: Status Chips, School & Major Filters, Search & Export (Glass Bar) */}
-      <div className="relative z-20 bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-md shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-sm">
+      <div className="relative z-20 bg-white/80 border border-white/85 rounded-xl p-gutter-md shadow-[0_8px_24px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex flex-col gap-gutter-sm">
         {/* Row 1: Filter Chips + Export Buttons */}
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div className="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter status pembayaran">
@@ -173,10 +173,10 @@ export default function OrdersTable({
       </div>
 
       {/* Scrollable Glass Table Card */}
-      <div className="relative z-10 w-full rounded-xl border border-white/75 bg-light-surface-container-lowest/65 backdrop-blur-xl shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] overflow-hidden">
+      <div className="relative z-10 w-full rounded-xl border border-white/85 bg-white/80 shadow-[0_8px_24px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
         <div className="max-h-[480px] overflow-y-auto overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-10 bg-light-surface-container-low/95 backdrop-blur-md border-b border-light-outline-variant/60">
+            <thead className="sticky top-0 z-10 bg-slate-50/95 border-b border-light-outline-variant/60">
               <tr>
                 <th
                   scope="col"
@@ -246,8 +246,8 @@ export default function OrdersTable({
                           title="Klik untuk ubah status"
                           className={
                             isPaid
-                              ? 'inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500/15 to-teal-500/15 backdrop-blur-sm border border-emerald-500/30 text-emerald-800 px-3 py-1 font-label text-label-sm shadow-[0_2px_10px_rgba(16,185,129,0.12)] hover:shadow-[0_4px_14px_rgba(16,185,129,0.22)] hover:scale-[1.03] active:scale-95 transition-all duration-state-change cursor-pointer'
-                              : 'inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/15 to-orange-500/15 backdrop-blur-sm border border-amber-500/30 text-amber-800 px-3 py-1 font-label text-label-sm shadow-[0_2px_10px_rgba(245,158,11,0.12)] hover:shadow-[0_4px_14px_rgba(245,158,11,0.22)] hover:scale-[1.03] active:scale-95 transition-all duration-state-change cursor-pointer'
+                              ? 'inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500/15 to-teal-500/15 border border-emerald-500/30 text-emerald-800 px-3 py-1 font-label text-label-sm shadow-[0_2px_8px_rgba(16,185,129,0.10)] hover:scale-[1.03] active:scale-95 transition-transform duration-150 cursor-pointer'
+                              : 'inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 text-amber-800 px-3 py-1 font-label text-label-sm shadow-[0_2px_8px_rgba(245,158,11,0.10)] hover:scale-[1.03] active:scale-95 transition-transform duration-150 cursor-pointer'
                           }
                         >
                           <span
