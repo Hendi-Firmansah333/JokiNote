@@ -344,3 +344,74 @@ export function DeleteConfirmModal({ order, isDeleting, onClose, onConfirm }) {
     document.body
   );
 }
+
+export function LogoutConfirmModal({ user, onClose, onConfirm }) {
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  if (!user) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-slate-900/35 backdrop-blur-md"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="logout-modal-title"
+        className="relative overflow-hidden w-full max-w-md rounded-2xl bg-white/75 backdrop-blur-2xl border border-white/85 p-gutter-lg shadow-[0_24px_60px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] animate-card-enter"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-light-error/15 blur-3xl"
+        />
+
+        <div className="relative z-10 flex items-start gap-3.5">
+          <span className="w-11 h-11 rounded-2xl bg-light-error-container/90 border border-light-error/20 text-light-on-error-container flex items-center justify-center shrink-0 shadow-sm">
+            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+              logout
+            </span>
+          </span>
+          <div className="flex-1">
+            <h3 id="logout-modal-title" className="font-headline text-title-md text-light-on-surface">
+              Keluar dari Akun?
+            </h3>
+            <p className="font-body text-body-sm text-light-on-surface-variant mt-1.5 leading-relaxed">
+              Anda sedang masuk sebagai <strong className="text-light-on-surface">{user.name}</strong> ({user.email}).
+              Anda perlu login kembali untuk mengakses laporan.
+            </p>
+          </div>
+        </div>
+
+        <footer className="relative z-10 flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-300/50">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-white/80 bg-white/65 backdrop-blur-md px-4 py-2 font-label text-label-sm text-light-on-surface-variant hover:bg-white transition-all"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-light-error to-rose-600 text-light-on-error px-5 py-2 font-label text-label-sm shadow-[0_6px_18px_rgba(220,38,38,0.28)] hover:brightness-110 active:scale-[0.98] transition-all"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              logout
+            </span>
+            <span>Ya, Keluar</span>
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body
+  );
+}

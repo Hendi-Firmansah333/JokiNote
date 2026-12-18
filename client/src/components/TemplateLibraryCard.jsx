@@ -192,7 +192,7 @@ export default function TemplateLibraryCard({
   };
 
   return (
-    <section aria-label="Pustaka Template Laporan">
+    <section aria-label="Pustaka Template Laporan" className="relative z-10">
       <article className="relative bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-lg">
         {/* Clipped Ambient Glass Glows */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">

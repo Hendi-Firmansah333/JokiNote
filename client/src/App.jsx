@@ -5,6 +5,7 @@ import MonthlyChart from './components/MonthlyChart';
 import OrderForm from './components/OrderForm';
 import OrdersTable from './components/OrdersTable';
 import TemplateLibraryCard from './components/TemplateLibraryCard';
+import { LogoutConfirmModal } from './components/OrderModals';
 import AuthPage from './components/AuthPage';
 import Toast from './components/Toast';
 import { clearStoredToken, fetchCurrentUser, getStoredToken } from './api/authApi';
@@ -26,6 +27,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -96,6 +98,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    setIsLogoutOpen(false);
     clearStoredToken();
     setUser(null);
     setOrders([]);
@@ -315,9 +318,9 @@ export default function App() {
         activeYear={activeYear}
         yearOptions={yearOptions}
         onChangeYear={setActiveYear}
-        isHidden={isModalOpen}
+        isHidden={isModalOpen || isLogoutOpen}
         user={user}
-        onLogout={handleLogout}
+        onLogout={() => setIsLogoutOpen(true)}
       />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-gutter-lg pt-36 sm:pt-28 pb-gutter-xl flex flex-col gap-gutter-lg">
@@ -351,7 +354,7 @@ export default function App() {
           onSelectYear={setActiveYear}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
           <OrderForm activeYear={activeYear} onSubmitOrder={handleSubmitOrder} isSubmitting={isSubmitting} />
 
           <OrdersTable
@@ -386,6 +389,14 @@ export default function App() {
           onModalOpenChange={setIsModalOpen}
         />
       </main>
+
+      {isLogoutOpen && (
+        <LogoutConfirmModal
+          user={user}
+          onClose={() => setIsLogoutOpen(false)}
+          onConfirm={handleLogout}
+        />
+      )}
 
       <Toast toast={toast} onClose={() => setToast(null)} />
     </div>

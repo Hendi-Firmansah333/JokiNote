@@ -120,7 +120,7 @@ export default function OrderForm({ activeYear, onSubmitOrder, isSubmitting }) {
   };
 
   return (
-    <section aria-label="Form Input Order Baru" className="lg:col-span-4 lg:sticky lg:top-28">
+    <section aria-label="Form Input Order Baru" className="relative z-20 lg:col-span-4 lg:sticky lg:top-28">
       <article className="relative bg-light-surface-container-lowest/65 backdrop-blur-xl border border-white/75 rounded-xl p-gutter-lg shadow-[0_8px_30px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] flex flex-col gap-gutter-md">
         {/* Ambient Glass Accent */}
         <div
