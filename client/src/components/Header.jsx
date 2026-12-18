@@ -36,7 +36,7 @@ export default function Header({ activeYear, yearOptions, onChangeYear, isHidden
 
   return (
     <header
-      aria-hidden={isHidden}
+      inert={isHidden || undefined}
       className={`fixed top-0 inset-x-0 z-30 px-gutter-md sm:px-gutter-lg pt-3 pointer-events-none transition-all duration-200 ${
         isHidden ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
       }`}
