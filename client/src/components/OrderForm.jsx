@@ -37,6 +37,9 @@ const MAJOR_OPTIONS = [
   { value: 'TKR', label: 'TKR' },
   { value: 'ATU', label: 'ATU' },
   { value: 'TSM', label: 'TSM' },
+  { value: 'MM', label: 'MM' },
+  { value: 'TKKR', label: 'TKKR' },
+  { value: 'TEKNIK ELEKTRO', label: 'TEKNIK ELEKTRO' },
   { value: CUSTOM_OPTION, label: '+ Lainnya (Input Jurusan sendiri)', isCustom: true },
 ];
 

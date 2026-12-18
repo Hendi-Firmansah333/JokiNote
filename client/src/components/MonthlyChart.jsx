@@ -53,7 +53,7 @@ function buildAreaPath(points, baseY) {
   return `${linePath} L ${last.x.toFixed(2)} ${baseY.toFixed(2)} L ${first.x.toFixed(2)} ${baseY.toFixed(2)} Z`;
 }
 
-export default function MonthlyChart({ activeYear, orders, allOrders = [], onSelectYear }) {
+export default function MonthlyChart({ activeYear, orders, allOrders = [], yearOptions = [], onSelectYear }) {
   const [activeTab, setActiveTab] = useState('bulan');
   const [hoveredKey, setHoveredKey] = useState(null);
 
@@ -96,10 +96,37 @@ export default function MonthlyChart({ activeYear, orders, allOrders = [], onSel
 
   const yearBuckets = useMemo(() => {
     const source = allOrders.length > 0 ? allOrders : orders;
-    return aggregateByKey(source, (o) => String(o.tahun))
-      .sort((a, b) => Number(a.key) - Number(b.key))
-      .map((b) => ({ ...b, fullLabel: `Tahun ${b.label}` }));
-  }, [allOrders, orders]);
+    const map = new Map();
+    yearOptions.forEach((y) => {
+      map.set(String(y), {
+        key: String(y),
+        label: String(y),
+        fullLabel: `Tahun ${y}`,
+        paid: 0,
+        unpaid: 0,
+        total: 0,
+        count: 0,
+      });
+    });
+
+    source.forEach((o) => {
+      const k = String(o.tahun);
+      if (!map.has(k)) {
+        map.set(k, { key: k, label: k, fullLabel: `Tahun ${k}`, paid: 0, unpaid: 0, total: 0, count: 0 });
+      }
+      const item = map.get(k);
+      const harga = Number(o.harga) || 0;
+      if (o.status === 'Lunas') {
+        item.paid += harga;
+      } else {
+        item.unpaid += harga;
+      }
+      item.total += harga;
+      item.count += 1;
+    });
+
+    return Array.from(map.values()).sort((a, b) => Number(a.key) - Number(b.key));
+  }, [allOrders, orders, yearOptions]);
 
   const currentData =
     activeTab === 'bulan'

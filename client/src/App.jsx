@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Header from './components/Header';
 import SummaryCards from './components/SummaryCards';
 import MonthlyChart from './components/MonthlyChart';
+import YearlyArchiveCard from './components/YearlyArchiveCard';
 import OrderForm from './components/OrderForm';
 import OrdersTable from './components/OrdersTable';
 import TemplateLibraryCard from './components/TemplateLibraryCard';
@@ -87,6 +88,12 @@ export default function App() {
       loadOrders();
     }
   }, [user, loadOrders]);
+
+  const handleChangeYear = (year) => {
+    setActiveYear(year);
+    setSchoolFilter('Semua');
+    setMajorFilter('Semua');
+  };
 
   const handleAuthSuccess = (authedUser, mode) => {
     setUser(authedUser);
@@ -315,7 +322,7 @@ export default function App() {
       <Header
         activeYear={activeYear}
         yearOptions={yearOptions}
-        onChangeYear={setActiveYear}
+        onChangeYear={handleChangeYear}
         isHidden={isModalOpen || isLogoutOpen}
         user={user}
         onLogout={() => setIsLogoutOpen(true)}
@@ -349,7 +356,15 @@ export default function App() {
           activeYear={activeYear}
           orders={yearOrders}
           allOrders={orders}
-          onSelectYear={setActiveYear}
+          yearOptions={yearOptions}
+          onSelectYear={handleChangeYear}
+        />
+
+        <YearlyArchiveCard
+          allOrders={orders}
+          yearOptions={yearOptions}
+          activeYear={activeYear}
+          onSelectYear={handleChangeYear}
         />
 
         <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
